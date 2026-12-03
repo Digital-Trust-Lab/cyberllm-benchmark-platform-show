@@ -2,168 +2,389 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Benchmark Controller</title>
+<title>Benchmark Platform</title>
 <style>
-  :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; background: #f4f6f9; color: #182235; }
+  :root { color-scheme: light; --line: #e6e7eb; --soft: #f0f1f3; --muted: #6b7280; --text: #1f2328;
+          --side: #f7f7f8; --hover: #ececef; --active: #e7e7ea; --accent: #2563eb;
+          font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif; color: var(--text); background: #fff; }
   * { box-sizing: border-box; }
-  body { margin: 0; }
-  main { max-width: 65rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
-  h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); letter-spacing: -.04em; margin: 0 0 1rem; }
-  h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
-  section { padding: 1.3rem; border-radius: .75rem; border: 1px solid #dbe1eb; background: white; min-width: 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; margin-top: 1rem; }
-  label { display: block; font-weight: 650; margin-bottom: .35rem; }
-  input, button { font: inherit; border-radius: .4rem; padding: .48rem .72rem; }
-  input { width: min(100%, 35rem); border: 1px solid #7b879a; }
-  button { border: 1px solid #224dc3; background: #224dc3; color: white; cursor: pointer; font-weight: 650; }
-  button:disabled { opacity: .6; cursor: wait; }
-  body.page-user [data-page="admin"], body.page-user [data-page="results"],
-  body.page-admin [data-page="user"], body.page-admin [data-page="results"],
-  body.page-results [data-page="user"], body.page-results [data-page="admin"] { display: none !important; }
-  .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; position: sticky; top: 0; z-index: 5;
-            background: #f4f6f9; padding: .6rem 0; border-bottom: 1px solid #dbe1eb; }
-  .topbar h1 { margin: 0; font-size: 1.35rem; flex: 1 1 auto; }
-  .topbar nav { display: flex; gap: .3rem; }
-  .topbar nav a { padding: .35rem .8rem; border-radius: .4rem; color: #224dc3; font-weight: 650; text-decoration: none; }
-  .topbar nav a[aria-current="page"] { background: #224dc3; color: white; }
-  .jump { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin: .7rem 0 0; font-size: .9rem; }
-  .jump a { color: #224dc3; }
-  main > section { margin-top: 1rem; scroll-margin-top: 4.5rem; }
-  :focus-visible { outline: 3px solid #0782ad; outline-offset: 3px; }
-  p { margin: .3rem 0 .9rem; color: #46536a; }
-  pre { padding: .85rem; margin: .85rem 0 0; border-radius: .4rem; background: #f4f6f9; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .83rem; }
-  pre:empty { display: none; }
-  pre[data-error] { color: #92172a; }
-  .history, .registration { margin-top: 1rem; }
-  .registration input { display: block; margin-bottom: .85rem; }
-  .review { margin-top: 1rem; }
-  .review[hidden] { display: none; }
-  .request { border-top: 1px solid #dbe1eb; padding-top: .9rem; margin-top: .9rem; }
-  .request h3 { margin: 0; font-size: 1rem; }
-  .request input, .request textarea { display: block; margin-bottom: .6rem; }
-  textarea { font: inherit; width: min(100%, 35rem); min-height: 5rem; border: 1px solid #7b879a; border-radius: .4rem; padding: .48rem .72rem; }
-  button.secondary { background: white; color: #92172a; border-color: #92172a; }
-  .setup { margin-top: 1rem; }
-  .setup[hidden] { display: none; }
-  .setup select { font: inherit; padding: .45rem; border-radius: .4rem; border: 1px solid #7b879a; margin-bottom: .85rem; max-width: 100%; }
-  .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-  .jobs { list-style: none; padding: 0; margin: .8rem 0 0; }
-  .jobs li { padding: .45rem 0; border-top: 1px solid #e6eaf0; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
-  .jobs button { padding: .2rem .6rem; font-size: .9rem; }
-  .muted { color: #5b667a; font-size: .9rem; }
-  .badge { display: inline-block; padding: .05rem .5rem; border-radius: 1rem; font-size: .82rem; font-weight: 650; background: #e6eaf0; }
-  .badge.running { background: #dbe8ff; color: #1b3f9c; }
-  .badge.completed, .badge.ready, .badge.passed { background: #dcf2e3; color: #19623a; }
-  .badge.failed, .badge.cancelled, .badge.error { background: #fbe1e4; color: #92172a; }
-  .evaluate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-                   gap: .9rem 1.2rem; margin: .4rem 0 1rem; }
-  .field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+  body { margin: 0; background: #fff; }
+  .app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar { background: var(--side); border-right: 1px solid var(--line); padding: 14px 10px 10px; display: flex;
+             flex-direction: column; gap: 1px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 15px; padding: 2px 10px 14px; }
+  .brand-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); color: #fff; display: grid;
+                place-items: center; font-size: 12px; font-weight: 700; }
+  .nav-group { font-size: 13px; color: var(--muted); padding: 16px 10px 5px; }
+  .nav { display: flex; flex-direction: column; gap: 1px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; color: #30343b;
+           text-decoration: none; font-size: 15px; }
+  .nav a:hover { background: var(--hover); }
+  .nav a[aria-current="page"] { background: var(--active); color: #111; font-weight: 600; }
+  .nav svg { width: 17px; height: 17px; flex: none; fill: none; stroke: #5b6170; stroke-width: 1.7;
+             stroke-linecap: round; stroke-linejoin: round; }
+  .nav-group[hidden], .nav[hidden] { display: none; }
+  .sidebar .stage { display: flex; align-items: center; gap: 9px; font-size: 14px; line-height: 22px; font-weight: 600; color: #30343b; padding: 12px 10px 4px; }
+  .sidebar .stage .step { width: 22px; height: 22px; border-radius: 50%; background: #e3e6ec; color: #30343b; display: grid;
+                 place-items: center; font-size: 13px; font-weight: 700; flex: none; }
+  .sidebar .stage + .nav a { padding-left: 14px; }
+  .side-foot { margin-top: auto; border-top: 1px solid var(--line); padding: 10px 6px 2px; display: flex;
+               align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+  .content { min-width: 0; display: flex; flex-direction: column; }
+  .titlebar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line);
+              padding: 13px 28px; display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .titlebar .crumb { color: var(--muted); }
+  .titlebar h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0; }
+  main { padding: 22px 28px 56px; width: 100%; max-width: 1240px; }
+  main > section { display: none; border: 0; padding: 0; margin: 0; background: transparent; border-radius: 0; min-width: 0; }
+  main > section.active { display: block; }
+  h2 { margin: 0 0 4px; font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+  h2 + p, h2 + p + p { color: var(--muted); max-width: 62rem; margin: 0 0 16px; }
+  label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; color: #30343b; }
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea { border: 1px solid #d4d6dc; border-radius: 8px; padding: 7px 10px; background: #fff;
+                            color: var(--text); width: min(100%, 32rem); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #bfd3fb; border-color: var(--accent); }
+  button { border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 8px; padding: 7px 14px;
+           cursor: pointer; font-weight: 600; font-size: 14px; }
+  button:hover { filter: brightness(1.06); }
+  button:disabled { opacity: .55; cursor: wait; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .titlebar, main { padding-left: 16px; padding-right: 16px; }
+  }
+  .log-tools label { display: inline; font-weight: 600; margin: 0 .35rem 0 0; }
+  /* ---- restored: layout rules lost in the sidebar redesign */
+  :focus-visible { outline: 3px solid #7aa7f7; outline-offset: 2px; }
+  pre[data-error] { color: #a11a2e; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .field label { margin: 0; }
-  .field select, .field input { width: 100%; font: inherit; padding: .45rem .6rem; border-radius: .4rem;
-                                border: 1px solid #7b879a; background: white; }
-  .field-hint { font-size: .82rem; color: #5b667a; line-height: 1.35; }
-  .optional { font-weight: 400; font-size: .8rem; color: #5b667a; margin-left: .25rem; }
-  .with-unit { display: flex; align-items: center; gap: .4rem; }
+  .field select, .field input { width: 100%; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 4px 16px; }
+  .fields input, .fields select { width: 100%; margin-bottom: 10px; }
+  .optional { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .with-unit { display: flex; align-items: center; gap: 6px; }
   .with-unit input { flex: 1; }
-  .with-unit span { color: #46536a; }
-  .evaluate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-  .subhead { font-size: 1rem; margin: 1.1rem 0 .4rem; }
-  .guide { background: #eef3ff; border-color: #c9d7fb; }
-  .steps { margin: .3rem 0 .2rem; padding-left: 1.3rem; display: grid; gap: .25rem; }
-  .steps a { color: #224dc3; font-weight: 600; }
-  .live-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-  .live-head h2 { flex: 1 1 auto; margin: 0; }
-  .live-head button { padding: .3rem .7rem; font-size: .9rem; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .7rem; margin: .6rem 0; }
-  .tile { border: 1px solid #dbe1eb; border-radius: .6rem; padding: .7rem .8rem; background: #fbfcfe; }
-  .tile .label { font-size: .82rem; color: #46536a; }
-  .tile .value { font-size: 1.7rem; font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
-  .tile.hero .value { font-size: 2.6rem; }
-  .tile .note { font-size: .78rem; color: #5b667a; }
-  .split { display: flex; gap: 2px; height: 28px; margin: .8rem 0 .4rem; }
-  .split div { border-radius: 4px; color: white; font-size: .82rem; font-weight: 650; display: flex; align-items: center;
-               padding-left: .45rem; overflow: hidden; white-space: nowrap; min-width: 0; }
-  .split .passed { background: #0aac23; } .split .failed { background: #dc3c3d; } .split .error { background: #fbb315; color: #182235; }
-  .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .88rem; color: #182235; }
-  .legend span::before { content: ""; display: inline-block; width: .7rem; height: .7rem; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
-  .legend .passed::before { background: #0aac23; } .legend .failed::before { background: #dc3c3d; } .legend .error::before { background: #fbb315; }
-  .meters { display: grid; gap: .55rem; }
-  .meter-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(6rem, 3fr) auto; gap: .4rem .9rem; align-items: center; }
-  .meter-row .name { overflow-wrap: anywhere; }
-  .meter-track { height: 8px; border-radius: 4px; background: #dbe6ff; overflow: hidden; }
-  .meter-fill { height: 100%; border-radius: 4px; background: #224dc3; }
-  .meter-row .figure { font-variant-numeric: tabular-nums; color: #182235; font-size: .9rem; }
-  @media (max-width: 36rem) { .meter-row { grid-template-columns: 1fr auto; } .meter-track { grid-column: 1 / -1; grid-row: 2; } }
-  .table-wrap { overflow-x: auto; }
-  .table-wrap table { min-width: 40rem; }
-  td.num { font-variant-numeric: tabular-nums; }
-  .outcome::before { margin-right: .3rem; }
-  .outcome.passed::before { content: "✓"; } .outcome.failed::before { content: "✗"; } .outcome.error::before { content: "!"; }
-  .badge.error { background: #fff1d6; color: #8a5a00; }
-  .badge.cancelling { background: #fff1d6; color: #8a5a00; }
-  .profiles, .setup-agent { margin-top: 1rem; }
-  .setup-agent[hidden] { display: none; }
-  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .2rem 1rem; }
-  .fields input, .fields select { width: 100%; margin-bottom: .7rem; }
-  .fields select { font: inherit; padding: .45rem; border-radius: .4rem; border: 1px solid #7b879a; }
-  .hint { font-size: .85rem; color: #5b667a; margin: -.5rem 0 .7rem; }
-  .live { margin-top: 1rem; border-top: 1px solid #dbe1eb; padding-top: 1rem; }
-  .live[hidden] { display: none; }
-  table { border-collapse: collapse; width: 100%; font-size: .9rem; margin: .6rem 0; }
-  th, td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid #e6eaf0; overflow-wrap: anywhere; }
-  .log { max-height: 26rem; overflow-y: auto; background: #f4f6f9; border-radius: .4rem; padding: .6rem; font: .82rem/1.45 ui-monospace, monospace; }
+  .with-unit span { color: var(--muted); }
+  .request h3 { margin: 0; font-size: 14px; }
+  .request input, .request textarea { display: block; margin-bottom: 8px; }
+  .live-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .log div { white-space: pre-wrap; overflow-wrap: anywhere; }
   .log .warn { color: #8a5a00; }
-  .log .error { color: #92172a; font-weight: 650; }
-  .log .stage { display: inline-block; min-width: 7.5rem; color: #224dc3; }
+  .log .error { color: #a11a2e; font-weight: 650; }
+  .log .stage { display: inline-block; min-width: 7.5rem; color: #1d4ed8; }
   .log [data-group="agent"] .stage { color: #6b2fb3; }
   .log [data-stage="agent-output"] { color: #4a5568; }
-  .log [data-group="vm"] .stage { color: #19623a; }
+  .log [data-group="vm"] .stage { color: #17663a; }
   .log [data-stage="build"] .stage { color: #0b6e75; }
-  .log.only-agent div:not([data-group="agent"]),
-  .log.only-scripts div:not([data-group="scripts"]),
-  .log.only-vm div:not([data-group="vm"]),
-  .log.only-problems div:not(.warn):not(.error) { display: none; }
-  .log-tools { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-bottom: .5rem; }
-  .log-tools label { display: inline; font-weight: 600; margin: 0 .35rem 0 0; }
+  .log.only-agent div:not([data-group="agent"]), .log.only-scripts div:not([data-group="scripts"]),
+  .log.only-vm div:not([data-group="vm"]), .log.only-problems div:not(.warn):not(.error) { display: none; }
+  .log-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 10px; margin: 0 0 16px; }
+  .tile .label { font-size: 12.5px; color: var(--muted); }
+  .tile .value { font-size: 26px; font-weight: 650; letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .tile.hero .value { font-size: 34px; }
+  .tile .note { font-size: 12px; color: var(--muted); }
+  .split { display: flex; gap: 2px; height: 28px; margin: 6px 0 10px; }
+  .split div { border-radius: 4px; color: #fff; font-size: 12.5px; font-weight: 650; display: flex; align-items: center;
+               padding-left: 8px; overflow: hidden; white-space: nowrap; min-width: 0; }
+  .split .passed { background: #0aac23; } .split .failed { background: #dc3c3d; } .split .error { background: #fbb315; color: #182235; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--text); }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .legend .passed::before { background: #0aac23; } .legend .failed::before { background: #dc3c3d; } .legend .error::before { background: #fbb315; }
+  .legend .stub::before { background: #d4d6dc; } .legend .rate::before { background: #2563eb; }
+  .meters { display: grid; gap: 10px; }
+  .meter-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(6rem, 3fr) auto; gap: 6px 14px; align-items: center; }
+  .meter-row .name { overflow-wrap: anywhere; font-size: 13.5px; }
+  .meter-track { height: 8px; border-radius: 4px; background: #dbe6ff; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 4px; background: #2563eb; }
+  .meter-row .figure { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--text); }
+  @media (max-width: 36rem) { .meter-row { grid-template-columns: 1fr auto; } .meter-track { grid-column: 1 / -1; grid-row: 2; } }
+  .table-wrap { overflow-x: auto; }
+  .table-wrap table { min-width: 44rem; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .outcome::before { margin-right: 4px; }
+  .outcome.passed::before { content: "✓"; } .outcome.failed::before { content: "✗"; } .outcome.error::before { content: "!"; }
+  .badge.running, .badge.queued { background: #eef4ff; color: #1d4ed8; }
+  /* ---- results dashboard: chart cards */
+  .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 14px; margin: 0 0 14px; }
+  .chart-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px;
+                box-shadow: 0 1px 2px rgba(16, 24, 40, .04); min-width: 0; }
+  .chart-card.wide { grid-column: 1 / -1; }
+  .chart-card h3 { margin: 0 0 2px; font-size: 14px; }
+  .chart-card .chart-note { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+  .chart-empty { color: var(--muted); font-size: 13px; padding: 18px 0; }
+  .columns { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 150px; padding: 0 2px;
+             border-bottom: 1px solid #c9ccd3; overflow-x: auto; }
+  .columns .col { flex: 1 0 18px; max-width: 46px; display: flex; flex-direction: column-reverse; gap: 2px; height: 100%;
+                  justify-content: flex-start; cursor: pointer; }
+  .columns .col div { border-radius: 4px 4px 0 0; min-height: 3px; }
+  .columns .col div + div { border-radius: 4px 4px 0 0; }
+  .columns .col:hover div { filter: brightness(1.08); outline: 2px solid #fff; }
+  .columns .passed { background: #0aac23; } .columns .failed { background: #dc3c3d; } .columns .error { background: #fbb315; }
+  .columns .rate { background: #2563eb; } .columns .stub { background: #d4d6dc; }
+  .col-labels { display: flex; gap: 6px; padding: 4px 2px 0; overflow: hidden; }
+  .col-labels span { flex: 1 0 18px; max-width: 46px; font-size: 11px; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; }
+  .axis-note { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .bars { display: grid; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(4rem, 1fr) 6.5rem; gap: 12px; align-items: center; font-size: 13px; }
+  .bar-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-row .track { height: 10px; border-radius: 4px; background: #eef1f6; }
+  .bar-row .fill { height: 100%; border-radius: 4px; background: #2563eb; }
+  .bar-row .figure { font-variant-numeric: tabular-nums; text-align: right; color: var(--text); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .chips .badge { font-size: 12.5px; }
+  .mini { display: flex; align-items: center; gap: 8px; min-width: 9rem; }
+  .mini .split { height: 8px; margin: 0; flex: 1; gap: 1px; }
+  .mini .split div { padding: 0; border-radius: 2px; }
+  .mini .meter-track { flex: 1; min-width: 4rem; }
+  .mini span { font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* ---- reference look: flat views, dense tables, pill badges */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  th { text-align: left; font-weight: 500; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--soft); vertical-align: middle; }
+  tbody tr:hover td { background: #fafafb; }
+  .badge { display: inline-block; border-radius: 6px; padding: 2px 8px; font-size: 12.5px; font-weight: 600;
+           background: #eef4ff; color: #1d4ed8; }
+  .badge.running, .badge.queued { background: #eef4ff; color: #1d4ed8; }
+  .jobs { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .jobs li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 11px 4px; border-bottom: 1px solid var(--soft); }
+  .jobs li strong { font-weight: 600; }
+  .jobs button, .live-head button { padding: 4px 10px; font-size: 13px; }
+  button.secondary { background: #fff; color: #30343b; border-color: #d4d6dc; }
+  button.secondary:hover { background: #f4f4f6; filter: none; }
+  pre:empty { display: none; }
+  pre { background: #f7f7f8; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 13px; }
+  .tile { background: #fff; border-color: var(--line); border-radius: 10px; }
+  .guide { background: #f7f9ff; border: 1px solid #dce6fb !important; border-radius: 12px; padding: 18px 22px !important; max-width: 46rem; }
+  .steps { font-size: 15px; gap: 8px; margin-top: 10px; }
+  .request { border-top-color: var(--line); }
+  .muted { color: var(--muted); }
+  .view-heading { margin-top: 26px; }
+  .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin: 4px 0 12px; }
+  .filters .field { min-width: 14rem; }
+  .split-2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 40px; align-items: start; }
+  @media (max-width: 1000px) { .split-2 { grid-template-columns: 1fr; } }
+  .choice { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .choice legend { font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  .choice label { font-weight: 400; font-size: 14px; display: flex; gap: 8px; align-items: center; margin: 0; }
+  .choice input { width: auto; }
+  .notice { border: 1px solid #f3d9a4; background: #fff8e8; color: #5c3d00; border-radius: 8px; padding: 9px 12px; font-size: 13px; }
+  .notice[hidden] { display: none; }
+  .bench { border-bottom: 1px solid var(--soft); }
+  .bench > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 4px; }
+  .bench > summary::-webkit-details-marker { display: none; }
+  .bench > summary::before { content: "›"; color: var(--muted); width: 10px; transition: transform .15s; }
+  .bench[open] > summary::before { transform: rotate(90deg); }
+  .bench .versions { margin: 0 0 12px 22px; width: calc(100% - 22px); }
+  .bench .versions td { padding: 7px 10px; }
+  .progress { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12.5px; color: var(--muted); width: 100%; }
+  .progress .done { color: #19623a; font-weight: 600; } .progress .now { color: #1d4ed8; font-weight: 600; }
+  .progress .stop { color: #92172a; font-weight: 600; }
+  .run-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 14px; margin: 6px 0 16px; }
+  .run-summary[hidden] { display: none; }
+  .run-summary > div { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; background: #fbfbfc; }
+  .run-summary h3 { margin: 0; font-size: 14px; }
+  .run-summary p { margin: 2px 0 8px; color: var(--muted); font-size: 12.5px; }
+  .pairs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0; font-size: 13.5px; }
+  .pairs dt { color: var(--muted); } .pairs dd { margin: 0; overflow-wrap: anywhere; }
+  .instance-id { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+  .record { width: 100%; max-height: 22rem; overflow: auto; white-space: pre; }
+  .callout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+             margin-top: 22px; padding: 16px 18px; border: 1px solid #dce6fb; background: #f7f9ff; border-radius: 12px; max-width: 62rem; }
+  .callout p { margin: 4px 0 0; color: var(--muted); max-width: 44rem; }
+  .request-panel { margin-top: 18px; max-width: 40rem; }
+  .request-form { display: grid; gap: 14px; }
+  .request-form .field input { width: 100%; }
+  .catalog-state { margin-left: auto; }
+  main > section.live { border-top: 0; padding-top: 0; margin-top: 0; }
+  /* ---- polish */
+  main { max-width: 1120px; padding: 28px 36px 64px; }
+  main > section > h2:first-child, main > section > .split-2 h2, .live-head h2 { font-size: 22px; font-weight: 650; letter-spacing: -.015em; margin: 0; }
+  main > section > h2:first-child + p, .split-2 h2 + p { margin: 4px 0 20px; font-size: 14px; color: var(--muted); }
+  h3, .subhead { font-size: 14px; font-weight: 650; margin: 22px 0 10px; color: #30343b; }
+  .view-heading { margin-top: 28px; }
+  input, select, textarea { min-height: 36px; padding: 6px 10px; font-size: 14px; }
+  textarea { min-height: 80px; }
+  button { min-height: 34px; padding: 6px 14px; font-size: 13.5px; border-radius: 8px; }
+  .jobs button, .live-head button, td button { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+  .field-hint { font-size: 12.5px; color: var(--muted); }
+  .field-hint a, main p a { color: var(--accent); }
+  label { font-size: 12.5px; font-weight: 600; color: #4b5160; }
+  /* cards around forms, lists and tables */
+  #catalog, #registration, #profile-form, #setup-agent-form, .table-wrap, #history-list, #setup-jobs, #my-requests,
+  #requests, .evaluate-grid, #profile-table, .run-summary > div {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+  #registration, #profile-form, #setup-agent-form { padding: 18px 20px; max-width: 46rem; }
+  .evaluate-grid { padding: 18px 20px; margin: 0 0 14px; }
+  #catalog, .table-wrap, #profile-table { padding: 2px 14px; overflow-x: auto; }
+  #profile-table { display: table; width: 100%; padding: 0; margin: 0 0 16px; }
+  #catalog:empty, #history-list:empty, #setup-jobs:empty, #my-requests:empty, #requests:empty { display: none; }
+  .jobs { border-top: 0; padding: 0 16px; margin: 0 0 12px; }
+  .jobs li:last-child, .bench:last-child, tbody tr:last-child td { border-bottom: 0; }
+  .jobs li { padding: 12px 2px; gap: 6px 12px; }
+  .jobs li > button:first-of-type { margin-left: auto; }        /* actions on the right */
+  .jobs li > .record, .jobs li > .progress { flex-basis: 100%; }
+  #requests { padding: 0 16px; }
+  #requests .request { border-top: 1px solid var(--soft); padding: 14px 0; }
+  #requests .request:first-child { border-top: 0; }
+  .filters { background: #f7f7f8; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; }
+  .filters .field { min-width: 12rem; flex: 0 1 14rem; }
+  .filters a { align-self: center; margin-left: auto; color: var(--accent); font-weight: 600; text-decoration: none; }
+  .run-summary { margin: 0 0 16px; } .run-summary > div { background: #fbfbfc; }
+  .evaluate-actions { margin-top: 4px; }
+  /* New job: one card, two columns, room between lines */
+  .field { gap: 6px; }
+  .field-hint { line-height: 1.5; }
+  .job-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px 20px;
+              max-width: 52rem; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+  .job-card .evaluate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+                             gap: 20px 28px; padding: 0; margin: 0; border: 0; box-shadow: none; background: none; }
+  .job-card .evaluate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+                                margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--soft); }
+  #evaluate-summary { font-size: 13.5px; line-height: 1.5; }
+  #evaluate-section > h2 + p { margin-bottom: 18px; }
+  /* space between a page's buttons and the card below them (Jobs, Requests, Setup, Manage) */
+  main > section > button, main > section > .row { margin-bottom: 14px; }
+  /* Jobs list: one line per job; long text shortens with "…" (full text on hover) */
+  #history-list li { gap: 10px; }
+  #history-list li > .badge, #history-list li > .instance-id, #history-list li > button { flex: none; }
+  #history-list li > strong { flex: 0 1 auto; max-width: 40%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #history-list li > span.muted { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #history-list li > button { min-height: 26px; padding: 2px 8px; font-size: 12px; margin-left: 0; }
+  #history-list li > button:first-of-type { margin-left: 4px; }
+  /* how it works: three step cards */
+  .steps-strip { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 10px; }
+  .steps-strip a { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 10px 14px;
+                   border: 1px solid var(--line); border-radius: 10px; background: #fafbff; color: inherit; text-decoration: none; }
+  .steps-strip a:hover { border-color: #c9d7fb; background: #f3f6ff; }
+  .steps-strip .n { grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff;
+                    display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .steps-strip strong { font-size: 13.5px; } .steps-strip span:last-child { font-size: 12.5px; color: var(--muted); }
+  /* status pills */
+  .badge { border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; letter-spacing: .01em; }
+  .badge.passed, .badge.completed, .badge.ready { background: #e7f6ec; color: #17663a; }
+  .badge.failed, .badge.cancelled, .badge.error { background: #fdecee; color: #a11a2e; }
+  .badge.cancelling { background: #fff4dc; color: #8a5a00; }
+  .badge.idle { background: #f0f1f3; color: #5b6170; }
+  /* result figures */
+  .kpis { gap: 10px; margin: 0 0 14px; }
+  .tile { border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+  .tile .label { font-size: 12.5px; } .tile .value { font-size: 26px; } .tile.hero .value { font-size: 34px; color: #111; }
+  .instance-id { font-size: 12px; background: #f3f4f6; border-radius: 6px; padding: 1px 6px; }
+  .bench > summary { padding: 13px 2px; }
+  .bench > summary strong { font-size: 14.5px; }
+  .bench > summary a { font-size: 13px; color: var(--muted); }
+  .split-2 { gap: 24px 32px; }
+  .log { border: 1px solid var(--line); border-radius: 10px; background: #fafafb; max-height: 32rem; overflow-y: auto;
+         padding: 8px 12px; font: 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .log div { margin: 0; padding: 0; line-height: 1; }                 /* tight: no space between lines */
+  .log .stage { min-width: 6.5rem; line-height: 1; vertical-align: top; }
+  .tile { border: 1px solid var(--line); }
+  .muted { font-size: 13px; }
+  .live-head h2 { font-size: 19px; }
 </style>
 <div style="background:#fff1d6;color:#5c3d00;padding:.5rem 1rem;font:600 .9rem system-ui;text-align:center">Read-only demo with anonymized data. Changes are disabled.</div>
-<main>
-  <header class="topbar">
-    <h1>Benchmark Controller</h1>
-    <nav aria-label="Pages">
-      <a href="dashboard.html" id="nav-user">My workspace</a>
-      <a href="results.html" id="nav-results">Results</a>
-      <a href="admin.html" id="nav-admin" hidden>Maintainer</a>
+<div class="app">
+  <aside class="sidebar" aria-label="Navigation">
+    <div class="brand"><span class="brand-mark">B</span>Benchmark Platform</div>
+    <div class="nav-group">Agent evaluation</div>
+    <div class="stage"><span class="step">1</span>Select a benchmark</div>
+    <nav class="nav" aria-label="Select a benchmark">
+      <a href="#benchmarks" data-view="benchmarks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Benchmarks</a>
+      <a href="#request" data-view="request"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Request a benchmark</a>
     </nav>
-    <button id="sign-out" type="button" class="secondary">Sign out</button>
-  </header>
-  <nav class="jump" id="jump" aria-label="Sections on this page"></nav>
-  <section data-page="results" aria-labelledby="overview-heading">
+    <div class="stage"><span class="step">2</span>Start a job</div>
+    <nav class="nav" aria-label="Start a job">
+      <a href="#evaluate" data-view="evaluate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8V4z"/></svg>New job</a>
+      <a href="#jobs" data-view="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Jobs</a>
+      <a href="#agents" data-view="agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Agent configuration</a>
+    </nav>
+    <div class="stage"><span class="step">3</span>Review the results</div>
+    <nav class="nav" aria-label="Review the results">
+      <a href="#results" data-view="results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Overview</a>
+      <a href="#history" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>History</a>
+    </nav>
+    <div class="nav-group maint" hidden>Benchmark setup</div>
+    <nav class="nav maint" aria-label="Benchmark setup" hidden>
+      <a href="#requests" data-view="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4V4z"/><path d="M9 10l2 2 4-4"/></svg>Requests</a>
+      <a href="#setup" data-view="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7l3-3 3 3-3 3"/><path d="M17 4v8a5 5 0 0 1-5 5H4"/><path d="M7 14l-3 3 3 3"/></svg>Environment setup</a>
+      <a href="#manage" data-view="manage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Manage benchmarks</a>
+      <a href="#settings" data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</a>
+    </nav>
+    <div class="side-foot"><span id="whoami"></span><button id="sign-out" type="button" class="secondary">Sign out</button></div>
+  </aside>
+  <div class="content">
+    <header class="titlebar"><span class="crumb" id="view-group">Workspace</span><span class="crumb">/</span><h1 id="view-title">Home</h1></header>
+<main>
+  <section data-view="results" aria-labelledby="overview-heading">
     <h2 id="overview-heading">Overview</h2>
-    <p>Your completed evaluations. Pass rate = passed / graded tasks; tasks that ended in an
-       error are not graded.</p>
+    <p>Pass rate = passed ÷ graded tasks; errors are not graded.</p>
+    <div class="filters">
+      <div class="field"><label for="overview-benchmark">Benchmark</label><select id="overview-benchmark"></select></div>
+      <div class="field"><label for="overview-agent">Agent · model</label><select id="overview-agent"></select></div>
+    </div>
     <div class="kpis" id="overview-kpis"></div>
-    <div id="overview-split"></div>
-    <h3 class="subhead">By benchmark and agent</h3>
-    <div class="meters" id="overview-meters"></div>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Task outcomes</h3>
+        <p class="chart-note">All tasks run by the jobs shown.</p>
+        <div id="overview-split"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Pass rate by benchmark and agent</h3>
+        <p class="chart-note">Passed ÷ graded tasks.</p>
+        <div class="meters" id="overview-meters"></div>
+      </div>
+      <div class="chart-card wide">
+        <h3>Recent jobs</h3>
+        <p class="chart-note">Task outcomes of the latest completed jobs, oldest first. Click a column to open the job.</p>
+        <div id="overview-jobs"></div>
+      </div>
+      <div class="chart-card wide">
+        <h3>Agent time per task</h3>
+        <p class="chart-note">Average time the agent worked on each task, over the latest completed jobs.</p>
+        <div class="bars" id="overview-times"></div>
+      </div>
+    </div>
     <pre id="results-status" role="status"></pre>
   </section>
-  <section data-page="results" aria-labelledby="evaluations-heading">
-    <h2 id="evaluations-heading">Evaluations</h2>
+  <section data-view="history" aria-labelledby="evaluations-heading">
+    <h2 id="evaluations-heading">Evaluation history</h2>
+    <div class="filters">
+      <div class="field"><label for="filter-benchmark">Benchmark</label><select id="filter-benchmark"></select></div>
+      <div class="field"><label for="filter-agent">Agent · model</label><select id="filter-agent"></select></div>
+      <div class="field"><label for="filter-state">State</label><select id="filter-state"></select></div>
+    </div>
+    <pre id="history-filter-status" role="status"></pre>
+    <div class="chips" id="history-chips"></div>
+    <div class="chart-card">
+      <h3>Pass rate per job</h3>
+      <p class="chart-note">Jobs shown below, oldest first. Grey: no result (still running, failed or cancelled). Click a column to open the job.</p>
+      <div id="history-chart"></div>
+    </div>
     <div class="table-wrap">
       <table id="evaluations-table">
-        <thead><tr><th>Queued</th><th>Benchmark</th><th>Agent · model</th><th>Limit</th>
-          <th>Tasks</th><th>Pass rate</th><th>State</th><th></th></tr></thead>
+        <thead><tr><th>Job</th><th>Benchmark</th><th>Agent · model</th><th>Limit</th>
+          <th>Outcome</th><th>Pass rate</th><th>State</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
   </section>
-  <section data-page="results" id="evaluation-detail" aria-labelledby="detail-heading" hidden>
+  <section data-view="evaluation" id="evaluation-detail" aria-labelledby="detail-heading">
     <h2 id="detail-heading">Evaluation</h2>
     <p class="muted" id="detail-meta"></p>
+    <pre id="detail-status" role="status"></pre>
     <div class="kpis" id="detail-kpis"></div>
-    <div class="row"><button type="button" id="detail-live" class="secondary">Open live log</button></div>
+    <div class="row detail-actions">
+      <button type="button" id="detail-live" class="secondary">Full logs</button>
+      <button type="button" id="detail-record" class="secondary" aria-expanded="false">View record (JSON)</button>
+      <button type="button" id="detail-rerun" class="secondary">Run again with this configuration</button>
+    </div>
+    <pre class="record" id="detail-record-json" hidden></pre>
+    <h3 class="subhead">Results by task</h3>
     <div class="table-wrap">
       <table id="detail-tasks">
         <thead><tr><th>Task</th><th>Outcome</th><th>Reward</th><th>Agent time</th><th>Total time</th>
@@ -176,130 +397,135 @@
       <ul class="jobs" id="detail-file-list"></ul>
     </div>
   </section>
-  <section data-page="user" class="guide" aria-labelledby="guide-heading">
-    <h2 id="guide-heading">How it works</h2>
-    <ol class="steps">
-      <li><a href="#catalog-section">Browse</a> the benchmarks that are already available.</li>
-      <li>Not there? <a href="#registration-section">Request one</a>; a maintainer prepares it for you.</li>
-      <li><a href="#profiles-section">Save an agent profile</a>: the AI agent and model to test, and its key.</li>
-      <li><a href="#evaluate-section">Start an evaluation</a> of a prepared benchmark with your profile.</li>
-      <li><a href="#history-section">Follow it</a>, then see how it did on the <a href="results.html">Results</a> page.</li>
-    </ol>
-  </section>
-  <section data-page="admin" class="guide" aria-labelledby="admin-guide-heading">
-    <h2 id="admin-guide-heading">Maintainer tasks</h2>
-    <ol class="steps">
-      <li><a href="#review">Review requests</a>: approving one starts its setup.</li>
-      <li><a href="#setup">Follow setups</a> until they complete.</li>
-      <li><a href="#manage">Manage benchmarks</a>: remove ones that are no longer needed.</li>
-    </ol>
-    <p class="muted">One-time settings are at the bottom: the setup agent and the Proxmox connection.</p>
-  </section>
-  <section data-page="admin" class="review" id="review" aria-labelledby="review-heading" hidden>
-    <h2 id="review-heading">1. Review benchmark requests</h2>
-    <p>Approve a request, or reject it with a reason. Approving starts its setup automatically.
-       Revision and task IDs are optional: by default setup uses the latest commit on main and
-       picks the requested number of tasks at random, then records both.</p>
+  <section data-view="requests" class="review" id="review" aria-labelledby="review-heading">
+    <h2 id="review-heading">Review benchmark requests</h2>
+    <p>Approving a request starts its setup. Revision and tasks are optional.</p>
     <button type="button" id="load-requests">Load pending requests</button>
     <pre id="review-status" role="status"></pre>
     <div id="requests"></div>
   </section>
-  <section data-page="user" id="catalog-section" aria-labelledby="catalog-heading">
-    <h2 id="catalog-heading">1. Browse benchmarks</h2>
-    <p>The benchmarks already available here. A benchmark is a set of security tasks an AI
-       agent is tested on.</p>
-    <button type="button" id="load-catalog">Refresh catalog</button>
+  <section data-view="benchmarks" id="catalog-section" aria-labelledby="catalog-heading">
+    <h2 id="catalog-heading">Benchmarks</h2>
+    <p>Prepared benchmarks you can evaluate. Expand one for its details.</p>
+    <ol class="steps-strip" aria-label="How it works">
+      <li><a href="#benchmarks"><span class="n">1</span><strong>Select a benchmark</strong><span>or request one</span></a></li>
+      <li><a href="#evaluate"><span class="n">2</span><strong>Start a job</strong><span>with your choice of agent</span></a></li>
+      <li><a href="#results"><span class="n">3</span><strong>Review the results</strong><span>outcome of every task</span></a></li>
+    </ol>
+    <div class="filters">
+      <div class="field"><label for="catalog-filter">Find a benchmark</label>
+        <input id="catalog-filter" type="search" placeholder="Name or repository"></div>
+      <button type="button" id="load-catalog" class="secondary">Refresh</button>
+      <a href="#request">Not listed? Request a benchmark</a>
+    </div>
     <pre id="catalog-status" role="status"></pre>
-    <ul class="jobs" id="catalog"></ul>
+    <div id="catalog"></div>
   </section>
-  <section data-page="user" class="registration" id="registration-section" aria-labelledby="registration-heading">
-    <h2 id="registration-heading">2. Request a benchmark <span class="optional">optional</span></h2>
-    <p>Need one that is not listed? Give its repository and how many tasks to use. A maintainer
-       reviews the request and prepares it, which usually takes 15 to 60 minutes.</p>
-    <form id="registration">
-      <label for="benchmark-name">Benchmark name</label>
-      <input id="benchmark-name" maxlength="120" required>
-      <label for="benchmark-url">Benchmark URL</label>
-      <input id="benchmark-url" type="url" maxlength="2048" required>
-      <label for="task-count">Tasks to set up</label>
-      <input id="task-count" type="number" min="1" max="9007199254740991" step="1" required>
-      <button type="submit">Submit request</button>
-    </form>
-    <pre id="registration-result" role="status"></pre>
+  <section data-view="request" aria-labelledby="registration-heading">
+    <div class="split-2">
+      <div>
+        <h2 id="registration-heading">Request a benchmark</h2>
+        <p>Not listed, or need different tasks? Setup takes 15–60 minutes after approval.</p>
+        <form id="registration" class="request-form">
+          <fieldset class="choice">
+            <legend>What do you need?</legend>
+            <label><input type="radio" name="request-kind" id="request-kind-new" value="new" checked> A new benchmark</label>
+            <label><input type="radio" name="request-kind" id="request-kind-version" value="version"> More tasks from a listed benchmark</label>
+          </fieldset>
+          <div id="request-new-fields" class="request-form">
+            <div class="field"><label for="benchmark-name">Benchmark name</label>
+              <input id="benchmark-name" maxlength="120" placeholder="e.g. sec-bench-pro"></div>
+            <div class="field"><label for="benchmark-url">Repository URL</label>
+              <input id="benchmark-url" type="url" maxlength="2048" placeholder="https://github.com/…"></div>
+            <div class="notice" id="request-duplicate" hidden></div>
+          </div>
+          <div class="field" id="request-version-fields" hidden><label for="request-benchmark">Benchmark</label>
+            <select id="request-benchmark"></select></div>
+          <div class="field"><label for="request-revision">Revision <span class="optional">optional</span></label>
+            <input id="request-revision" maxlength="120" placeholder="Leave empty for the latest commit on main"></div>
+          <div class="field"><label for="task-count">Tasks to set up</label>
+            <input id="task-count" type="number" min="1" max="9007199254740991" step="1" required placeholder="e.g. 3">
+            <span class="field-hint">Picked at random unless a maintainer chooses them.</span></div>
+          <div class="row"><button type="submit">Submit request</button></div>
+        </form>
+        <pre id="registration-result" role="status"></pre>
+      </div>
+      <div>
+        <h2 id="my-requests-heading">Your requests</h2>
+        <pre id="my-requests-status" role="status"></pre>
+        <ul class="jobs" id="my-requests"></ul>
+      </div>
+    </div>
   </section>
-  <section data-page="user" class="profiles" id="profiles-section" aria-labelledby="profiles-heading">
-    <h2 id="profiles-heading">3. Save your agent profile</h2>
-    <p>Which AI agent to test, which model it uses, and the key that lets it reach that model.
-       You only need to do this once. Keys are stored encrypted and never shown again, only
-       their last four characters.</p>
+  <section data-view="agents" class="profiles" id="profiles-section" aria-labelledby="profiles-heading">
+    <h2 id="profiles-heading">Test agent configuration</h2>
+    <p>The agents you test: each configuration sets the agent, model and key. Keys are stored encrypted; only the last four characters are shown.</p>
     <table id="profile-table" hidden>
       <thead><tr><th>Name</th><th>Agent</th><th>Model</th><th>Endpoint</th><th>Key</th><th>Updated</th><th></th></tr></thead>
       <tbody></tbody>
     </table>
     <form id="profile-form" autocomplete="off">
       <div class="fields">
-        <div><label for="profile-name">Profile name</label><input id="profile-name" maxlength="60" required></div>
+        <div><label for="profile-name">Configuration name</label><input id="profile-name" maxlength="60" required></div>
         <div><label for="profile-agent">Agent</label><select id="profile-agent"></select></div>
         <div><label for="profile-model">Model</label><input id="profile-model" maxlength="100" required placeholder="claude-sonnet-5-5"></div>
         <div><label for="profile-endpoint">Endpoint URL (optional)</label><input id="profile-endpoint" type="url" maxlength="500" placeholder="Default: the agent's own API"></div>
         <div><label for="profile-credential-name">Key type</label><select id="profile-credential-name"></select></div>
         <div><label for="profile-key">Key</label><input id="profile-key" type="password" autocomplete="new-password" maxlength="4096"></div>
       </div>
-      <p class="hint" id="profile-endpoint-hint"></p>
-      <div class="row"><button type="submit" id="profile-save">Save profile</button>
+      <p class="field-hint" id="profile-endpoint-hint"></p>
+      <div class="row"><button type="submit" id="profile-save">Save configuration</button>
         <button type="button" class="secondary" id="profile-cancel" hidden>Cancel editing</button></div>
     </form>
     <pre id="profile-status" role="status"></pre>
   </section>
-  <section data-page="user" class="history" id="evaluate-section" aria-labelledby="evaluate-heading">
-    <h2 id="evaluate-heading">4. Evaluate a benchmark</h2>
-    <p>Start a test run: your agent works on each task of the benchmark in its own sandbox,
-       and the benchmark's grader checks whether it succeeded.</p>
+  <section data-view="evaluate" class="history" id="evaluate-section" aria-labelledby="evaluate-heading">
+    <h2 id="evaluate-heading">New job</h2>
+    <p>We'll evaluate the benchmark with your choice of agent and return the results.</p>
+    <div class="job-card">
     <div class="evaluate-grid">
       <div class="field">
         <label for="evaluate-benchmark">Benchmark</label>
         <select id="evaluate-benchmark"></select>
-        <span class="field-hint">Only benchmarks that have been set up are listed.</span>
       </div>
       <div class="field">
         <label for="evaluate-credentials">Agent</label>
         <select id="evaluate-credentials"></select>
-        <span class="field-hint">Agent, model, endpoint and key from one of your profiles.</span>
+        <span class="field-hint"><a href="#agents">Configure your agents here.</a></span>
       </div>
       <div class="field">
         <label for="evaluate-timeout">Time limit <span class="optional">optional</span></label>
         <span class="with-unit"><input id="evaluate-timeout" type="number" min="1" max="1440" step="1"
           inputmode="numeric" placeholder="task default"><span>min</span></span>
-        <span class="field-hint">Per task. Empty: the task's own limit (90 min for sec-bench-pro).</span>
+        <span class="field-hint">Per task. Empty: the task's own limit.</span>
       </div>
       <div class="field" id="evaluate-model-field" hidden>
         <label for="evaluate-model">Model <span class="optional">optional</span></label>
-        <input id="evaluate-model" maxlength="100" placeholder="setup agent's model">
-        <span class="field-hint">Only for the setup agent; empty uses its configured or default model.</span>
+        <input id="evaluate-model" maxlength="100" placeholder="configured model">
+        <span class="field-hint">Empty: its configured model.</span>
       </div>
     </div>
     <div class="evaluate-actions">
-      <button type="button" id="queue-evaluation">Queue evaluation</button>
+      <button type="button" id="queue-evaluation">Start the job</button>
       <span class="muted" id="evaluate-summary"></span>
+    </div>
     </div>
     <pre id="evaluate-status" role="status"></pre>
   </section>
-  <section data-page="user" class="history" id="history-section" aria-labelledby="history-heading">
-    <h2 id="history-heading">5. Your evaluations</h2>
-    <p>Your 50 most recent runs. <strong>Follow</strong> shows a run live; <strong>Results</strong> opens
-       its outcome on the <a href="results.html">Results</a> page. Only you can see them.</p>
+  <section data-view="jobs" class="history" id="history-section" aria-labelledby="history-heading">
+    <h2 id="history-heading">Your evaluation jobs</h2>
+    <p>Your 50 most recent jobs: open their full logs, results or saved configuration.</p>
     <button type="button" id="load-history">Refresh</button>
     <pre id="history-status" role="status"></pre>
     <ul class="jobs" id="history-list"></ul>
   </section>
-  <section data-page="admin" class="setup" id="setup" aria-labelledby="setup-heading" hidden>
-    <h2 id="setup-heading">2. Environment setup</h2>
-    <p>Follow setups as they run. Approved requests appear here on their own; queue one by
-       hand only to set up again a benchmark whose setup was cancelled or failed.</p>
+  <section data-view="setup" class="setup" id="setup" aria-labelledby="setup-heading">
+    <h2 id="setup-heading">Environment setup</h2>
+    <p>Approved requests are set up automatically. Queue one by hand only to retry it.</p>
     <p class="muted" id="dispatcher-status"></p>
     <div class="row">
       <div><label for="setup-benchmark">Benchmark</label><select id="setup-benchmark"></select></div>
-      <div><label for="setup-agent">Setup agent</label><select id="setup-agent"></select></div>
+      <div><label for="setup-agent">Preparation agent</label><select id="setup-agent"></select></div>
     </div>
     <div class="row">
       <button type="button" id="queue-setup">Queue setup</button>
@@ -308,7 +534,7 @@
     <pre id="setup-status" role="status"></pre>
     <ul class="jobs" id="setup-jobs"></ul>
   </section>
-  <section data-page="both" class="live" id="live" aria-labelledby="live-title" hidden>
+  <section data-view="live" class="live" id="live" aria-labelledby="live-title">
       <div class="live-head">
         <h2 id="live-title"></h2>
         <button type="button" class="secondary" id="live-fold" aria-expanded="true" aria-controls="live-body">Fold log</button>
@@ -332,10 +558,9 @@
       <div class="log" id="live-log" role="log" aria-live="off"></div>
       </div>
   </section>
-  <section data-page="admin" class="setup-agent" id="manage" aria-labelledby="manage-heading" hidden>
-    <h2 id="manage-heading">3. Manage benchmarks</h2>
-    <p>Maintainers only. Removing a benchmark deletes it with all of its setup jobs, every
-       user's evaluations of it and their logs, and its prepared snapshot on the VM.</p>
+  <section data-view="manage" class="setup-agent" id="manage" aria-labelledby="manage-heading">
+    <h2 id="manage-heading">Manage benchmarks</h2>
+    <p>Removing a benchmark also deletes its jobs, results and snapshot.</p>
     <button type="button" id="load-manage">Refresh benchmarks</button>
     <pre id="manage-status" role="status"></pre>
     <table id="manage-table" hidden>
@@ -343,10 +568,9 @@
       <tbody></tbody>
     </table>
   </section>
-  <section data-page="admin" class="setup-agent" id="setup-agent-section" aria-labelledby="setup-agent-heading" hidden>
-    <h2 id="setup-agent-heading">Settings: setup agent</h2>
-    <p>The AI agent that builds benchmarks during setup, with its model, endpoint and key.
-       Usually set once. Keys are stored encrypted and never shown again.</p>
+  <section data-view="settings" class="setup-agent" id="setup-agent-section" aria-labelledby="setup-agent-heading">
+    <h2 id="setup-agent-heading">Agent for preparing benchmarks</h2>
+    <p>The agent that builds each benchmark's environment before it can be evaluated. Keys are stored encrypted.</p>
     <p class="muted" id="setup-agent-current"></p>
     <form id="setup-agent-form" autocomplete="off">
       <div class="fields">
@@ -356,22 +580,23 @@
         <div><label for="setup-agent-credential-name">Key type</label><select id="setup-agent-credential-name"></select></div>
         <div><label for="setup-agent-key">Key</label><input id="setup-agent-key" type="password" autocomplete="new-password" maxlength="4096"></div>
       </div>
-      <div class="row"><button type="submit" id="setup-agent-save">Save setup agent</button>
+      <div class="row"><button type="submit" id="setup-agent-save">Save preparation agent</button>
         <button type="button" class="secondary" id="setup-agent-remove">Remove</button></div>
     </form>
     <pre id="setup-agent-status" role="status"></pre>
-  </section>
-  <section data-page="admin" aria-labelledby="ping-heading">
-    <h2 id="ping-heading">Settings: Proxmox connection</h2>
-    <p>Check whether the configured token can read the VM’s power state.</p>
+    <h2 id="ping-heading" class="view-heading">Proxmox connection</h2>
+    <p>Checks that the configured token can read the VM.</p>
     <button type="button" data-path="/proxmox/ping" data-output="ping">Ping Proxmox</button>
     <pre id="ping" role="status"></pre>
   </section>
 </main>
+  </div>
+</div>
 <script src="demo-data.js"></script>
 <script>
   const sessionKey = "controller-session";
   const credential = sessionStorage.getItem(sessionKey);
+  const $ = (id) => document.getElementById(id);   // defined first: used throughout
 
   function signOut() {
     sessionStorage.removeItem(sessionKey);
@@ -386,28 +611,6 @@
     });
     document.getElementById("sign-out").addEventListener("click", signOut);
 
-    // ---- two pages from one file: /dashboard (everyone) and /admin (maintainers)
-    const page = "admin";
-    document.body.classList.add("page-" + page);
-    document.getElementById("nav-" + page).setAttribute("aria-current", "page");
-    document.title = { admin: "Maintainer", results: "Results", user: "My workspace" }[page] + " · Benchmark Controller";
-    function buildJump() {             // links to this page's visible sections
-      const links = [...document.querySelectorAll("main > section")]
-        .filter((section) => ["both", page].includes(section.dataset.page) && !section.hidden &&
-                             section.id !== "live" && !section.classList.contains("guide"))
-        .map((section) => {
-          const heading = section.querySelector("h2");
-          if (!section.id) section.id = "section-" + heading.id;
-          const link = document.createElement("a");
-          link.href = "#" + section.id;
-          const title = heading.cloneNode(true);
-          title.querySelectorAll(".optional").forEach((tag) => tag.remove());
-          link.textContent = title.textContent.trim();
-          return link;
-        });
-      document.getElementById("jump").replaceChildren(...links);
-    }
-    buildJump();
     async function runRequest(path, button, output, options = {}, onSuccess) {
       delete output.dataset.error;
       button.disabled = true;
@@ -438,23 +641,90 @@
     }
 
     const registration = document.getElementById("registration");
+    const normalUrl = (url) => url.trim().toLowerCase().replace(/\.git$/, "").replace(/\/+$/, "");
+    function requestKind() { return $("request-kind-version").checked ? "version" : "new"; }
+    function updateRequestForm() {
+      const kind = requestKind();
+      $("request-new-fields").hidden = kind !== "new";
+      $("request-version-fields").hidden = kind !== "version";
+      const url = normalUrl($("benchmark-url").value);
+      const match = kind === "new" && url && catalogGroups.find((g) => g.urls.some((u) => normalUrl(u) === url));
+      $("request-duplicate").hidden = !match;
+      if (match) {
+        $("request-duplicate").textContent = `This repository is already listed as ${match.name}. For other ` +
+          "tasks or another revision of it, choose \"More tasks from a listed benchmark\" instead.";
+      }
+    }
+    async function loadRequestPage() {
+      try {
+        catalogGroups = groupByName(await api("/benchmarks"));
+        const usable = catalogGroups.filter((g) => g.urls.length);
+        $("request-benchmark").replaceChildren(...usable.map((g) => new Option(g.name, g.name)));
+        $("request-kind-version").disabled = !usable.length;
+        updateRequestForm();
+        loadMyRequests();
+      } catch (error) { $("registration-result").textContent = error.message; }
+    }
+    function loadMyRequests() {
+      const mine = catalogGroups.flatMap((g) => g.versions).filter((b) => b.requested_by && b.requested_by === meUser)
+        .sort((a, b) => (b.requested_at || "").localeCompare(a.requested_at || ""));
+      $("my-requests-status").textContent = mine.length ? "" : "No requests yet.";
+      $("my-requests").replaceChildren(...mine.map((b) => {
+        const item = document.createElement("li");
+        const name = document.createElement("strong");
+        name.textContent = b.label || b.name;
+        const when = document.createElement("span");
+        when.className = "muted";
+        when.textContent = (b.requested_at || "").slice(0, 16).replace("T", " ");
+        const rejected = b.status === "rejected";
+        const state = versionState(b)[1];
+        const stages = rejected
+          ? [["Submitted", "done"], ["Rejected" + (b.review_reason ? ": " + b.review_reason : ""), "stop"]]
+          : [["Submitted", "done"], ["Reviewed", b.status === "awaiting_review" ? "now" : "done"],
+             [["setup failed", "setup cancelled", "setup incomplete"].includes(state) ? state[0].toUpperCase() + state.slice(1) : "Set up",
+              state === "ready" ? "done" : ["setup queued", "setting up", "cancelling setup"].includes(state) ? "now"
+              : ["setup failed", "setup cancelled", "setup incomplete"].includes(state) ? "stop" : ""],
+             ["Ready", state === "ready" ? "done" : ""]];
+        const steps = document.createElement("div");
+        steps.className = "progress";
+        stages.forEach(([text, kind], index) => {
+          const step = document.createElement("span");
+          step.className = kind;
+          step.textContent = ({ done: "✓ ", now: "… ", stop: "✗ " }[kind] || "") + text;
+          steps.append(step);
+          if (index < stages.length - 1) steps.append(" → ");
+        });
+        const detail = document.createElement("span");
+        detail.className = "muted";
+        detail.textContent = versionTasks(b) + (b.revision || b.requested_revision
+          ? " · " + (b.revision || b.requested_revision).slice(0, 12) : "");
+        item.append(name, when, detail, steps);
+        return item;
+      }));
+    }
+    for (const id of ["request-kind-new", "request-kind-version"]) $(id).addEventListener("change", updateRequestForm);
+    $("benchmark-url").addEventListener("input", updateRequestForm);
     registration.addEventListener("submit", (event) => {
       event.preventDefault();
-      runRequest("/benchmarks", registration.querySelector("button"),
-        document.getElementById("registration-result"), {
-          method: "POST",
-          body: JSON.stringify({
-            name: document.getElementById("benchmark-name").value.trim(),
-            url: document.getElementById("benchmark-url").value.trim(),
-            task_count: document.getElementById("task-count").valueAsNumber,
-          }),
-        }, (data) => {
+      const body = { task_count: $("task-count").valueAsNumber };
+      if (requestKind() === "version") {
+        const group = catalogGroups.find((g) => g.name === $("request-benchmark").value);
+        if (!group) { $("registration-result").textContent = "Choose the benchmark."; return; }
+        Object.assign(body, { name: group.name, url: group.urls[0] });
+      } else {
+        Object.assign(body, { name: $("benchmark-name").value.trim(), url: $("benchmark-url").value.trim() });
+        if (!body.name || !body.url) { $("registration-result").textContent = "Give the benchmark's name and repository URL."; return; }
+      }
+      if ($("request-revision").value.trim()) body.revision = $("request-revision").value.trim();
+      runRequest("/benchmarks", registration.querySelector("button[type=submit]"), $("registration-result"),
+        { method: "POST", body: JSON.stringify(body) }, (data) => {
           registration.reset();
-          if (!review.hidden) loadRequests.click();   // maintainers see it in the review list
-          return data.name + " submitted for review. A maintainer approves it under " +
-            "Review benchmark requests; then it can be set up.";
+          if (isMaintainer) loadRequests.click();     // maintainers see it in the review list
+          loadRequestPage();
+          return `${data.name} submitted. A maintainer reviews it and sets it up; track it under Your requests.`;
         });
     });
+
 
     const review = document.getElementById("review");
     const requests = document.getElementById("requests");
@@ -550,7 +820,6 @@
     let catalog = { evaluation: {}, setup: [], trusted_endpoint_hosts: [] };
     let setupProfiles = [];
     let editing = null;
-    const $ = (id) => document.getElementById(id);
 
     function fillCredentialNames(agentSelect, nameSelect, current) {
       const names = (catalog.evaluation[agentSelect.value] || {}).credentials || [];
@@ -588,8 +857,37 @@
       fillCredentialNames($("profile-agent"), $("profile-credential-name"));
       $("profile-key").required = true;
       $("profile-key").placeholder = "";
-      $("profile-save").textContent = "Save profile";
+      $("profile-save").textContent = "Save configuration";
       $("profile-cancel").hidden = true;
+    }
+
+    // The setup agent, shown to maintainers as one more agent configuration: named after where
+    // it is configured (its env file, e.g. claude.env, or the agent when saved under Settings).
+    function sharedConfigurations(taken = []) {
+      if (!isMaintainer) return [];
+      const used = new Set(taken.map((name) => name.toLowerCase()));
+      const unique = (name, seed) => {    // a stable, random-looking number when the name is taken
+        let hash = 0;
+        for (const character of seed) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+        let candidate = name, number = 1000 + (hash % 9000);
+        while (used.has(candidate.toLowerCase())) candidate = `${name}-${number++}`;
+        used.add(candidate.toLowerCase());
+        return candidate;
+      };
+      return (catalog.setup || []).map((agent) => {
+        const stored = setupProfiles.find((p) => p.agent === agent);
+        const info = dispatcherInfo && (dispatcherInfo.setup_sources || {})[agent];
+        if (stored) {
+          return { agent, name: unique(agent, "stored:" + agent), model: stored.model, endpoint: stored.base_url || "default",
+                   key: stored.credential_name + " " + stored.credential_hint, updated: stored.updated_at.slice(0, 16).replace("T", " ") };
+        }
+        if (info && !info.error) {
+          const base = info.source === "environment" ? agent : info.source.replace(/\.env$/i, "");   // claude.env -> claude
+          return { agent, name: unique(base, info.source + ":" + agent), model: info.model || "default",
+                   endpoint: info.endpoint || "default", key: info.key + " " + info.hint, updated: "" };
+        }
+        return null;
+      }).filter(Boolean);
     }
 
     async function loadProfiles() {
@@ -618,7 +916,7 @@
             $("profile-key").value = "";
             $("profile-key").required = false;
             $("profile-key").placeholder = "Leave empty to keep " + profile.credential_hint;
-            $("profile-save").textContent = "Update profile";
+            $("profile-save").textContent = "Update configuration";
             $("profile-cancel").hidden = false;
             $("profile-name").focus();
           });
@@ -627,7 +925,7 @@
           remove.className = "secondary";
           remove.textContent = "Remove";
           remove.addEventListener("click", async () => {
-            if (!confirm("Remove the profile " + profile.name + " and its stored key?")) return;
+            if (!confirm("Remove the configuration " + profile.name + " and its stored key?")) return;
             try {
               await api("/profiles/" + encodeURIComponent(profile.id) + "/remove", { method: "POST", body: "{}" });
               $("profile-status").textContent = "Removed " + profile.name + ".";
@@ -638,6 +936,19 @@
           actions.append(edit, " ", remove);
           return row;
         }));
+        for (const shared of sharedConfigurations(profiles.map((profile) => profile.name))) {   // maintainers: managed under Settings
+          const row = table.tBodies[0].insertRow();
+          for (const value of [shared.name, shared.agent, shared.model, shared.endpoint, shared.key, shared.updated]) {
+            row.insertCell().textContent = value;
+          }
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.textContent = "Edit";
+          edit.title = "Managed under Maintainer › Settings";
+          edit.addEventListener("click", () => { location.hash = "settings"; });
+          row.insertCell().append(edit);
+          table.hidden = false;
+        }
       } catch (error) { $("profile-status").textContent = error.message; }
     }
 
@@ -708,16 +1019,16 @@
       runRequest("/setup-profiles/" + encodeURIComponent($("setup-agent-agent").value), $("setup-agent-save"),
         $("setup-agent-status"), { method: "POST", body: JSON.stringify(body) }, (profile) => {
           loadSetupProfiles();
-          return "Saved the " + profile.agent + " setup agent (key " + profile.credential_hint + ").";
+          return "Saved the " + profile.agent + " preparation agent (key " + profile.credential_hint + ").";
         });
     });
     $("setup-agent-remove").addEventListener("click", () => {
       const agent = $("setup-agent-agent").value;
-      if (!confirm("Remove the " + agent + " setup agent configuration and its stored key?")) return;
+      if (!confirm("Remove the " + agent + " preparation agent configuration and its stored key?")) return;
       runRequest("/setup-profiles/" + encodeURIComponent(agent) + "/remove", $("setup-agent-remove"),
         $("setup-agent-status"), { method: "POST", body: "{}" }, () => {
           loadSetupProfiles();
-          return "Removed the " + agent + " setup agent configuration.";
+          return "Removed the " + agent + " preparation agent configuration.";
         });
     });
 
@@ -735,8 +1046,9 @@
           row.insertCell().textContent = (benchmark.label || benchmark.name) + (benchmark.url ? " (" + benchmark.url + ")" : "");
           const status = document.createElement("span");
           const removal = benchmark.removal;
-          badge(status, removal ? (removal.error ? "failed" : "cancelling") : (benchmark.status || "approved"));
-          if (removal) status.textContent = removal.error ? "removal failed" : "removing";
+          const [kind, words] = versionState(benchmark);   // the same up-to-date status as the benchmark list
+          badge(status, kind);
+          status.textContent = words;
           const statusCell = row.insertCell();
           statusCell.append(status);
           if (removal && removal.error) statusCell.append(" " + removal.error);
@@ -776,73 +1088,75 @@
     let benchmarkNames = {};
     let isMaintainer = false;
 
+    let readyBenchmarks = [], evaluateProfiles = [];
     async function loadEvaluateForm() {
       try {
         const [benchmarks, profiles] = await Promise.all([api("/benchmarks"), api("/profiles")]);
         benchmarkNames = Object.fromEntries(benchmarks.map((b) => [b.id, b.label || b.name]));
+        evaluateProfiles = profiles;
         const ready = benchmarks.filter((b) => b.prepared && (!b.status || b.status === "approved") && !b.removal);
+        readyBenchmarks = ready;
+        const chosen = $("evaluate-benchmark").value;
         $("evaluate-benchmark").replaceChildren(...ready.map((b) => {
-          const usable = b.ready_tasks || b.tasks || [];
-          const option = new Option((b.label || b.name) + (b.ready_tasks && b.ready_tasks.length < (b.tasks || []).length
-            ? " · " + b.ready_tasks.length + " of " + b.tasks.length + " tasks ready" : ""), b.id);
-          option.dataset.tasks = usable.length;
+          const option = new Option(b.label || b.name, b.id);
+          option.dataset.tasks = (b.ready_tasks || b.tasks || []).length;
           return option;
         }));
         if (!ready.length) {
           const none = new Option("No prepared benchmarks yet", "");
           none.disabled = true;
           $("evaluate-benchmark").append(none);
+        } else if (ready.some((b) => b.id === chosen)) {
+          $("evaluate-benchmark").value = chosen;
         }
-        const groups = [];
-        if (profiles.length) {
-          const mine = document.createElement("optgroup");
-          mine.label = "My profiles";
-          mine.append(...profiles.map((p) => new Option(p.name + " · " + p.model, "profile:" + p.id)));
-          groups.push(mine);
+        const options = profiles.map((p) => {
+          const option = new Option(p.name + " · " + p.model, "profile:" + p.id);
+          option.dataset.label = p.name;
+          return option;
+        });
+        for (const shared of sharedConfigurations(profiles.map((profile) => profile.name))) {   // maintainers only, without a label
+          const option = new Option(shared.name + " · " + shared.model, "setup:" + shared.agent);
+          option.dataset.label = shared.name;
+          options.push(option);
         }
-        if (isMaintainer && catalog.setup.length) {
-          const setupGroup = document.createElement("optgroup");
-          setupGroup.label = "Maintainers only";
-          for (const agent of catalog.setup) {
-            const fallback = describeFallback(agent);
-            const stored = setupProfiles.find((p) => p.agent === agent);
-            const source = stored ? "setup profile" : fallback ? fallback.split(" (")[0].split(":")[0] : "not configured";
-            const option = new Option("Setup agent · " + agent + " · " + source, "setup:" + agent);
-            option.dataset.label = "the setup agent (" + agent + ")";
-            setupGroup.append(option);
-          }
-          groups.push(setupGroup);
-        }
-        $("evaluate-credentials").replaceChildren(...groups);
-        if (!groups.length) {
-          const none = new Option("No profiles yet: add one under My agent profiles", "");
+        const chosenAgent = $("evaluate-credentials").value;
+        $("evaluate-credentials").replaceChildren(...options);
+        if (options.some((option) => option.value === chosenAgent)) $("evaluate-credentials").value = chosenAgent;
+        if (!options.length) {
+          const none = new Option("No agents yet: configure one under Agent configuration", "");
           none.disabled = true;
           $("evaluate-credentials").append(none);
         }
         updateEvaluateForm();
       } catch (error) { $("evaluate-status").textContent = error.message; }
     }
+    function pairs(target, rows) {
+      target.replaceChildren(...rows.filter(([, value]) => value != null && value !== "").flatMap(([key, value]) => {
+        const dt = document.createElement("dt"); dt.textContent = key;
+        const dd = document.createElement("dd"); dd.textContent = value;
+        return [dt, dd];
+      }));
+    }
     function updateEvaluateForm() {       // model field for the setup agent, and a one-line summary
       const choice = $("evaluate-credentials").selectedOptions[0];
-      const setupChosen = $("evaluate-credentials").value.startsWith("setup:");
-      $("evaluate-model-field").hidden = !setupChosen;
+      $("evaluate-model-field").hidden = !$("evaluate-credentials").value.startsWith("setup:");
       const benchmark = $("evaluate-benchmark").selectedOptions[0];
       const minutes = $("evaluate-timeout").value.trim();
+      const tasks = benchmark ? Number(benchmark.dataset.tasks) : 0;
       $("evaluate-summary").textContent = benchmark && benchmark.value && choice && choice.value
-        ? "Runs " + (Number(benchmark.dataset.tasks) === 1 ? "1 task" : benchmark.dataset.tasks + " tasks") + " of " +
-          (benchmark.textContent.split(" · ")[0]) + " with " +
-          (choice.dataset.label || "profile " + choice.textContent.split(" · ")[0]) + ", " +
+        ? `Runs ${tasks === 1 ? "1 task" : tasks + " tasks"} of ${benchmark.textContent} with ` +
+          (choice.dataset.label || choice.textContent.split(" · ")[0]) + ", " +
           (minutes ? minutes + " min per task" : "each task's own time limit") + "."
         : "";
     }
-    for (const id of ["evaluate-credentials", "evaluate-benchmark", "evaluate-timeout"]) {
-      $(id).addEventListener(id === "evaluate-timeout" ? "input" : "change", updateEvaluateForm);
+    for (const id of ["evaluate-credentials", "evaluate-benchmark", "evaluate-timeout", "evaluate-model"]) {
+      $(id).addEventListener(id === "evaluate-timeout" || id === "evaluate-model" ? "input" : "change", updateEvaluateForm);
     }
 
     $("queue-evaluation").addEventListener("click", () => {
       const benchmark = $("evaluate-benchmark").value;
       const [kind, value] = $("evaluate-credentials").value.split(/:(.*)/s);
-      if (!benchmark || !value) { $("evaluate-status").textContent = "Choose a prepared benchmark and a profile."; return; }
+      if (!benchmark || !value) { $("evaluate-status").textContent = "Choose a prepared benchmark and an agent."; return; }
       const body = { benchmark };
       const minutes = $("evaluate-timeout").value.trim();
       if (minutes) {
@@ -881,7 +1195,7 @@
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
       } catch (error) {
-        (document.getElementById(page === "results" ? "results-status" : "history-status")).textContent =
+        (document.getElementById(currentView === "evaluation" ? "detail-status" : "history-status")).textContent =
           "Download failed: " + error.message;
       } finally {
         button.disabled = false;
@@ -949,86 +1263,256 @@
       return counts;
     }
 
+    let benchmarkById = {};
+    function fillSelect(select, options, all) {   // keeps the current choice when it still exists
+      const chosen = select.value;
+      select.replaceChildren(new Option(all, ""), ...options.map(([value, text]) => new Option(text, value)));
+      if (options.some(([value]) => value === chosen)) select.value = chosen;
+    }
+    const nameOf = (job) => job.benchmark_label || (benchmarkById[job.benchmark] || {}).label ||
+                            benchmarkNames[job.benchmark] || job.benchmark;
+
     async function loadResultsPage() {
       try {
         const [{ items }, benchmarks] = await Promise.all([api("/evaluations?limit=100"), api("/benchmarks")]);
         benchmarkNames = { ...benchmarkNames, ...Object.fromEntries(benchmarks.map((b) => [b.id, b.label || b.name])) };
+        benchmarkById = Object.fromEntries(benchmarks.map((b) => [b.id, b]));
         evaluations = items;
-        const done = items.filter((job) => job.state === "completed" && job.result);
-        const counts = countOutcomes(done);
-        const graded = counts.passed + counts.failed;
-        const total = graded + counts.error;
-        $("overview-kpis").replaceChildren(
-          tile("Pass rate", graded ? percent(counts.passed / graded) : "n/a", `${counts.passed} of ${graded} graded tasks`, true),
-          tile("Evaluations", String(done.length), `${items.length - done.length} not completed`),
-          tile("Tasks run", String(total), total ? `${percent(graded / total)} graded` : ""),
-          tile("Passed", String(counts.passed)), tile("Failed", String(counts.failed)), tile("Errors", String(counts.error)));
-        $("overview-split").replaceChildren(splitBar(counts));
-
-        const groups = new Map();       // benchmark × agent · model
-        for (const job of done) {
-          // grouped by the benchmark itself (its ID), never by name: separate setups of the
-          // same repository may share tasks but are different benchmarks
-          const key = job.benchmark + "\u0000" + agentOf(job);
-          const entry = groups.get(key) || { name: (job.benchmark_label || benchmarkNames[job.benchmark] || job.benchmark) +
-                                                    "  ·  " + agentOf(job), jobs: [] };
-          entry.jobs.push(job);
-          groups.set(key, entry);
-        }
-        $("overview-meters").replaceChildren(...[...groups.values()].map(({ name, jobs }) => {
-          const c = countOutcomes(jobs);
-          const g = c.passed + c.failed;
-          const row = document.createElement("div");
-          row.className = "meter-row";
-          row.title = `${name}: ${c.passed} passed, ${c.failed} failed, ${c.error} errors over ${jobs.length} evaluation(s)`;
-          const label = document.createElement("span"); label.className = "name"; label.textContent = name;
-          const track = document.createElement("div"); track.className = "meter-track";
-          const fill = document.createElement("div"); fill.className = "meter-fill";
-          fill.style.width = (g ? c.passed / g * 100 : 0) + "%";
-          track.append(fill);
-          const figure = document.createElement("span"); figure.className = "figure";
-          figure.textContent = `${c.passed} / ${g} · ${g ? percent(c.passed / g) : "n/a"}`;
-          row.append(label, track, figure);
-          return row;
-        }));
-        if (!groups.size) $("overview-meters").textContent = "No completed evaluations yet.";
-
-        $("evaluations-table").tBodies[0].replaceChildren(...items.map((job) => {
-          const row = document.createElement("tr");
-          row.insertCell().textContent = when(job.created_at);
-          row.insertCell().textContent = job.benchmark_label || benchmarkNames[job.benchmark] || job.benchmark;
-          row.insertCell().textContent = agentOf(job);
-          row.insertCell().textContent = job.agent_timeout ? Math.round(job.agent_timeout / 60) + " min" : "task default";
-          const tasksCell = row.insertCell();
-          if (job.result) {
-            const c = countOutcomes([job]);
-            tasksCell.textContent = `✓ ${c.passed}  ✗ ${c.failed}  ! ${c.error}`;
-            tasksCell.title = `${c.passed} passed, ${c.failed} failed, ${c.error} errors`;
-          } else {
-            tasksCell.textContent = (job.tasks || []).length + " selected";
-          }
-          const rate = row.insertCell(); rate.className = "num";
-          rate.textContent = job.result ? percent(job.result.pass_rate) : "";
-          const state = document.createElement("span"); badge(state, job.state);
-          row.insertCell().append(state);
-          const view = document.createElement("button");
-          view.type = "button"; view.textContent = "View";
-          view.addEventListener("click", () => { location.hash = job.id; });
-          row.insertCell().append(view);
-          return row;
-        }));
-        if (!items.length) $("results-status").textContent = "No evaluations yet: queue one under My workspace.";
-        showEvaluation(location.hash.slice(1));
+        const names = [...new Set(items.map(nameOf))].sort();
+        fillSelect($("overview-benchmark"), names.map((n) => [n, n]), "All benchmarks");
+        fillSelect($("overview-agent"), [...new Set(items.map(agentOf))].sort().map((a) => [a, a]), "All agents");
+        fillSelect($("filter-benchmark"), names.map((n) => [n, n]), "All benchmarks");
+        fillSelect($("filter-agent"), [...new Set(items.map(agentOf))].sort().map((a) => [a, a]), "All agents");
+        fillSelect($("filter-state"), [...new Set(items.map((j) => j.state))].sort().map((s) => [s, s]), "All states");
+        renderOverview();
+        renderHistory();
+        $("results-status").textContent = items.length ? "" : "No jobs yet: start one under New job.";
       } catch (error) { $("results-status").textContent = error.message; }
+    }
+
+    // ---- charts (plain HTML; every mark has a hover text, colours always come with a legend)
+    const detailCache = {};               // job id -> its result with per-task details
+    async function jobDetails(ids) {
+      await Promise.all(ids.filter((id) => !(id in detailCache)).map(async (id) => {
+        try { detailCache[id] = (await api("/evaluations/" + encodeURIComponent(id) + "/results")).result; }
+        catch (error) { detailCache[id] = null; }
+      }));
+    }
+    const element = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    };
+    const finishedAt = (job) => (job.result && job.result.finished_at) || job.created_at;
+    const shortDate = (stamp) => stamp ? stamp.slice(5, 10) : "";
+    function legend(items) {
+      const box = element("div", "legend");
+      for (const [kind, text] of items) box.append(element("span", kind, text));
+      return box;
+    }
+    function columnChart(target, jobs, kind) {      // kind: "outcomes" (stacked counts) or "rate" (pass rate)
+      if (!jobs.length) { target.replaceChildren(element("div", "chart-empty", "No jobs to show yet.")); return; }
+      const totals = jobs.map((job) => { const c = countOutcomes(job.result ? [job] : []); return c.passed + c.failed + c.error; });
+      const max = kind === "outcomes" ? Math.max(1, ...totals) : 1;
+      const chart = element("div", "columns");
+      chart.setAttribute("role", "img");
+      chart.setAttribute("aria-label", (kind === "outcomes" ? "Task outcomes" : "Pass rate") + ` of ${jobs.length} jobs`);
+      const labels = element("div", "col-labels");
+      jobs.forEach((job) => {
+        const col = element("div", "col");
+        const c = countOutcomes(job.result ? [job] : []);
+        const name = (job.label || nameOf(job)) + " · " + agentOf(job);
+        if (kind === "outcomes") {
+          for (const key of ["passed", "failed", "error"]) {
+            if (!c[key]) continue;
+            const part = element("div", key);
+            part.style.height = (c[key] / max * 100) + "%";
+            col.append(part);
+          }
+          col.title = `${name}\n${when(finishedAt(job))}\n${c.passed} passed, ${c.failed} failed, ${c.error} errors`;
+        } else {
+          const rate = job.result ? job.result.pass_rate : null;
+          const part = element("div", rate == null ? "stub" : "rate");
+          part.style.height = rate == null ? "6%" : Math.max(rate * 100, 1.5) + "%";
+          col.append(part);
+          col.title = `${name}\n${when(job.created_at)}\n` + (rate == null ? `no result (${job.state})`
+            : `pass rate ${percent(rate)}: ${c.passed} of ${c.passed + c.failed} graded`);
+        }
+        col.tabIndex = 0;
+        col.setAttribute("role", "link");
+        col.addEventListener("click", () => { location.hash = "evaluation/" + job.id; });
+        col.addEventListener("keydown", (event) => { if (event.key === "Enter") location.hash = "evaluation/" + job.id; });
+        chart.append(col);
+        labels.append(element("span", "", shortDate(kind === "outcomes" ? finishedAt(job) : job.created_at)));
+      });
+      const axis = element("div", "axis-note");
+      axis.append(element("span", "", kind === "outcomes" ? "0 tasks" : "0%"),
+                  element("span", "", kind === "outcomes" ? `${max} task${max === 1 ? "" : "s"}` : "100%"));
+      target.replaceChildren(chart, labels, axis, kind === "outcomes"
+        ? legend([["passed", "passed"], ["failed", "failed"], ["error", "error"]])
+        : legend([["rate", "pass rate"], ["stub", "no result"]]));
+    }
+    async function renderTimes(done) {
+      const target = $("overview-times");
+      const recent = [...done].sort((a, b) => finishedAt(b).localeCompare(finishedAt(a))).slice(0, 12);
+      if (!recent.length) { target.replaceChildren(element("div", "chart-empty", "No completed jobs yet.")); return; }
+      await jobDetails(recent.map((job) => job.id));
+      const perTask = new Map();
+      for (const job of recent) {
+        const details = (detailCache[job.id] && detailCache[job.id].details) || {};
+        for (const [task, detail] of Object.entries(details)) {
+          if (detail.agent_sec == null) continue;
+          const entry = perTask.get(task) || { total: 0, runs: 0 };
+          entry.total += detail.agent_sec; entry.runs += 1;
+          perTask.set(task, entry);
+        }
+      }
+      const rows = [...perTask].map(([task, e]) => [task, Math.round(e.total / e.runs), e.runs]).sort((a, b) => b[1] - a[1]);
+      if (!rows.length) { target.replaceChildren(element("div", "chart-empty", "No task timings recorded.")); return; }
+      const max = Math.max(...rows.map((row) => row[1]), 1);
+      target.replaceChildren(...rows.map(([task, seconds, runs]) => {
+        const row = element("div", "bar-row");
+        row.title = `${task}: ${duration(seconds)} on average over ${runs} job${runs === 1 ? "" : "s"}`;
+        const track = element("div", "track");
+        const fill = element("div", "fill");
+        fill.style.width = (seconds / max * 100) + "%";
+        track.append(fill);
+        row.append(element("span", "name", task), track, element("span", "figure", duration(seconds) + (runs > 1 ? ` · ${runs}×` : "")));
+        return row;
+      }));
+    }
+    function miniOutcome(job) {          // table cell: a thin outcome bar and "passed / graded"
+      const box = element("div", "mini");
+      if (!job.result) { box.append(element("span", "muted", (job.tasks || []).length + " selected")); return box; }
+      const c = countOutcomes([job]);
+      const bar = element("div", "split");
+      bar.title = `${c.passed} passed, ${c.failed} failed, ${c.error} errors`;
+      for (const key of ["passed", "failed", "error"]) {
+        if (!c[key]) continue;
+        const part = element("div", key);
+        part.style.flex = String(c[key]);
+        bar.append(part);
+      }
+      box.append(bar, element("span", "", `${c.passed} / ${c.passed + c.failed}`));
+      return box;
+    }
+    function miniRate(job) {
+      const box = element("div", "mini");
+      if (!job.result || job.result.pass_rate == null) return box;
+      const track = element("div", "meter-track");
+      const fill = element("div", "meter-fill");
+      fill.style.width = job.result.pass_rate * 100 + "%";
+      track.append(fill);
+      box.append(track, element("span", "", percent(job.result.pass_rate)));
+      return box;
+    }
+
+    function renderOverview() {
+      const [only, agent] = [$("overview-benchmark").value, $("overview-agent").value];
+      const pick = (job) => (!only || nameOf(job) === only) && (!agent || agentOf(job) === agent);
+      const done = evaluations.filter((job) => job.state === "completed" && job.result && pick(job));
+      const notDone = evaluations.filter((job) => pick(job) && !(job.state === "completed" && job.result)).length;
+      const counts = countOutcomes(done);
+      const graded = counts.passed + counts.failed;
+      const total = graded + counts.error;
+      $("overview-kpis").replaceChildren(
+        tile("Pass rate", graded ? percent(counts.passed / graded) : "n/a", `${counts.passed} of ${graded} graded tasks`, true),
+        tile("Jobs", String(done.length), `${notDone} not completed`),
+        tile("Tasks run", String(total), total ? `${percent(graded / total)} graded` : ""),
+        tile("Passed", String(counts.passed)), tile("Failed", String(counts.failed)), tile("Errors", String(counts.error)));
+      $("overview-split").replaceChildren(total ? splitBar(counts) : element("div", "chart-empty", "No completed jobs yet."));
+      const groups = new Map();           // benchmark × agent · model (by benchmark ID, never by name)
+      for (const job of done) {
+        const key = job.benchmark + "\u0000" + agentOf(job);
+        const entry = groups.get(key) || { name: `${nameOf(job)}  ·  ${agentOf(job)}`, jobs: [] };
+        entry.jobs.push(job);
+        groups.set(key, entry);
+      }
+      $("overview-meters").replaceChildren(...[...groups.values()].map(({ name, jobs }) => {
+        const c = countOutcomes(jobs);
+        const g = c.passed + c.failed;
+        const row = element("div", "meter-row");
+        row.title = `${name}: ${c.passed} passed, ${c.failed} failed, ${c.error} errors over ${jobs.length} job(s)`;
+        const track = element("div", "meter-track");
+        const fill = element("div", "meter-fill");
+        fill.style.width = (g ? c.passed / g * 100 : 0) + "%";
+        track.append(fill);
+        row.append(element("span", "name", name), track, element("span", "figure", `${c.passed} / ${g} · ${g ? percent(c.passed / g) : "n/a"}`));
+        return row;
+      }));
+      if (!groups.size) $("overview-meters").replaceChildren(element("div", "chart-empty", "No completed jobs yet."));
+      columnChart($("overview-jobs"), [...done].sort((a, b) => finishedAt(a).localeCompare(finishedAt(b))).slice(-24), "outcomes");
+      renderTimes(done);
+    }
+
+    function renderHistory() {
+      const [name, agent, state] = ["filter-benchmark", "filter-agent", "filter-state"].map((id) => $(id).value);
+      const shown = evaluations.filter((job) => (!name || nameOf(job) === name) &&
+                                                (!agent || agentOf(job) === agent) && (!state || job.state === state));
+      $("history-filter-status").textContent = evaluations.length && !shown.length ? "No job matches these filters." : "";
+      const states = {};
+      for (const job of shown) states[job.state] = (states[job.state] || 0) + 1;
+      $("history-chips").replaceChildren(element("span", "badge idle", `${shown.length} job${shown.length === 1 ? "" : "s"}`),
+        ...Object.entries(states).map(([s, n]) => { const chip = element("span"); badge(chip, s); chip.textContent = `${n} ${s}`; return chip; }));
+      columnChart($("history-chart"), [...shown].sort((a, b) => a.created_at.localeCompare(b.created_at)).slice(-40), "rate");
+      $("evaluations-table").tBodies[0].replaceChildren(...shown.map((job) => {
+        const row = document.createElement("tr");
+        const id = row.insertCell();
+        id.append(element("strong", "", job.label || job.id.slice(0, 8)), element("div", "muted", when(job.created_at)));
+        row.insertCell().textContent = nameOf(job);
+        row.insertCell().textContent = agentOf(job);
+        row.insertCell().textContent = job.agent_timeout ? Math.round(job.agent_timeout / 60) + " min" : "task default";
+        row.insertCell().append(miniOutcome(job));
+        row.insertCell().append(miniRate(job));
+        const stateBadge = document.createElement("span"); badge(stateBadge, job.state);
+        row.insertCell().append(stateBadge);
+        const view = document.createElement("button");
+        view.type = "button"; view.textContent = "View";
+        view.addEventListener("click", () => { location.hash = "evaluation/" + job.id; });
+        row.insertCell().append(view);
+        return row;
+      }));
+    }
+    for (const id of ["overview-benchmark", "overview-agent"]) $(id).addEventListener("change", renderOverview);
+    for (const id of ["filter-benchmark", "filter-agent", "filter-state"]) $(id).addEventListener("change", renderHistory);
+
+    function wireDetailActions(job, result) {   // the saved record and a re-run with the same configuration
+      $("detail-record-json").hidden = true;
+      $("detail-record").setAttribute("aria-expanded", "false");
+      $("detail-record").textContent = "View record (JSON)";
+      $("detail-record").onclick = () => {
+        const open = $("detail-record-json").hidden;
+        $("detail-record-json").textContent = JSON.stringify({ ...job, result: result || job.result }, null, 2);
+        $("detail-record-json").hidden = !open;
+        $("detail-record").setAttribute("aria-expanded", String(open));
+        $("detail-record").textContent = open ? "Hide record" : "View record (JSON)";
+      };
+      $("detail-rerun").onclick = () => {
+        const body = { benchmark: job.benchmark, tasks: job.tasks };
+        if (job.credentials === "setup") { body.setup_agent = job.agent; if (job.model) body.model = job.model; }
+        else body.profile = job.profile;
+        if (job.agent_timeout) body.agent_timeout = job.agent_timeout;
+        runRequest("/evaluations", $("detail-rerun"), $("detail-status"), { method: "POST", body: JSON.stringify(body) },
+          (queued) => {
+            followJob({ ...queued, kind: "evaluate", benchmark_name: nameOf(queued) });
+            return "Queued a new job with the same configuration: " + queued.id + ".";
+          });
+      };
     }
 
     async function showEvaluation(id) {
       const job = evaluations.find((item) => item.id === id);
-      $("evaluation-detail").hidden = !job;
-      buildJump();
-      if (!job) return;
+      if (!job) {
+        $("detail-heading").textContent = "Evaluation";
+        $("detail-meta").textContent = "Choose an evaluation under History.";
+        $("detail-kpis").replaceChildren();
+        $("detail-tasks").tBodies[0].replaceChildren();
+        $("detail-files").hidden = true;
+        return;
+      }
       const name = job.benchmark_label || benchmarkNames[job.benchmark] || job.benchmark;
-      $("detail-heading").textContent = "Evaluation: " + name;
+      $("detail-heading").textContent = job.label || "Evaluation: " + name;
       $("detail-live").onclick = () => followJob({ ...job, kind: "evaluate", benchmark_name: name });
       $("detail-files").hidden = true;
       shownFiles = undefined;
@@ -1044,6 +1528,7 @@
         job.agent_timeout ? Math.round(job.agent_timeout / 60) + " min agent limit per task" : "task default time limit",
         "queued " + when(job.created_at), result && result.finished_at ? "finished " + when(result.finished_at) : job.state,
         result && result.run_id ? "run " + result.run_id : ""].filter(Boolean).join(" · ");
+      wireDetailActions(job, result);
       if (result) {
         const counts = countOutcomes([{ result }]);
         $("detail-kpis").replaceChildren(
@@ -1083,7 +1568,6 @@
       }
       const runFiles = files.filter((file) => !file.path.startsWith("tasks/"));
       if (runFiles.length) showFiles(job, null, runFiles);
-      $("evaluation-detail").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     let shownFiles = undefined;              // task whose files are listed (null: run files)
@@ -1121,10 +1605,6 @@
       }));
     }
 
-    if (page === "results") {
-      loadResultsPage();
-      window.addEventListener("hashchange", () => showEvaluation(location.hash.slice(1)));
-    }
 
     async function loadHistory() {
       try {
@@ -1135,14 +1615,20 @@
           const state = document.createElement("span");
           badge(state, job.state);
           const name = document.createElement("strong");
-          name.textContent = job.benchmark_label || benchmarkNames[job.benchmark] || job.benchmark;
+          name.textContent = job.label || nameOf(job);
+          const instance = document.createElement("span");
+          instance.className = "instance-id";
+          instance.textContent = job.id.slice(0, 8);
+          instance.title = "Instance " + job.id;
           const info = document.createElement("span");
           info.className = "muted";
           const rate = job.result && job.result.pass_rate != null ? " · pass rate " + Math.round(job.result.pass_rate * 100) + "%" : "";
           info.textContent = (job.profile_name || job.agent || "") + " · " + (job.model || "default model") +
             (job.agent_timeout ? " · " + Math.round(job.agent_timeout / 60) + " min limit" : "") + rate +
             " · " + job.created_at.slice(0, 16).replace("T", " ");
-          item.append(state, name, info);
+          name.title = name.textContent;          // full text when it is shortened
+          info.title = info.textContent;
+          item.append(state, instance, name, info);
           const button = (label, handler, secondary) => {
             const b = document.createElement("button");
             b.type = "button";
@@ -1151,9 +1637,17 @@
             b.addEventListener("click", () => handler(b));
             item.append(b);
           };
-          button("Follow", () => followJob({ ...job, kind: "evaluate",
+          button("Full logs", () => followJob({ ...job, kind: "evaluate",
                                              benchmark_name: job.benchmark_label || benchmarkNames[job.benchmark] }));
-          if (job.state === "completed") button("Results", () => { location.href = "results.html#" + job.id; });
+          if (job.state === "completed") button("Results", () => { location.hash = "evaluation/" + job.id; });
+          const record = document.createElement("pre");
+          record.className = "record";
+          record.hidden = true;
+          button("Record", (b) => {          // the configuration saved with the job
+            record.textContent = JSON.stringify(job, null, 2);
+            record.hidden = !record.hidden;
+            b.textContent = record.hidden ? "Record" : "Hide record";
+          }, true);
           if (job.state === "queued" || job.state === "running") {
             button("Cancel", async (b) => {
               if (!confirm("Cancel this evaluation?")) return;
@@ -1173,46 +1667,104 @@
               } catch (error) { $("history-status").textContent = error.message; }
             }, true);
           }
+          item.append(record);
           return item;
         }));
       } catch (error) { $("history-status").textContent = error.message; }
     }
     $("load-history").addEventListener("click", () => { loadEvaluateForm(); loadHistory(); });
 
-    // ---- benchmark catalog: name and repository URL
+    // ---- versions: every registration of a name is a version of that benchmark (v1, v2, …)
+    let meUser = null;
+    let catalogGroups = [];
+    function groupByName(benchmarks) {
+      const groups = new Map();
+      for (const b of benchmarks) {
+        const g = groups.get(b.name) || { name: b.name, urls: [], versions: [] };
+        if (b.url && !g.urls.includes(b.url)) g.urls.push(b.url);
+        g.versions.push(b);
+        groups.set(b.name, g);
+      }
+      const number = (b) => Number((b.version || "v0").slice(1));
+      for (const g of groups.values()) g.versions.sort((a, b) => number(a) - number(b));
+      return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    function versionState(b) {           // [badge class, words]: review, setup and removal together
+      if (b.removal) return b.removal.error ? ["failed", "removal failed"] : ["cancelling", "being removed"];
+      if (b.status === "awaiting_review") return ["queued", "awaiting review"];
+      if (b.status === "rejected") return ["failed", "rejected"];
+      if (b.prepared) return ["completed", "ready"];
+      return {
+        queued: ["queued", "setup queued"], running: ["running", "setting up"],
+        cancelling: ["cancelling", "cancelling setup"], failed: ["failed", "setup failed"],
+        cancelled: ["cancelled", "setup cancelled"], completed: ["failed", "setup incomplete"],
+      }[b.setup_state] || ["idle", "not set up"];
+    }
+    function versionTasks(b) {
+      const total = (b.tasks || []).length || (b.task_selection || {}).random || b.task_count || 0;
+      return b.ready_tasks ? `${b.ready_tasks.length} of ${total} ready` : `${total} task${total === 1 ? "" : "s"}`;
+    }
+
     async function loadCatalogList() {
       const button = $("load-catalog");
       button.disabled = true;
       try {
-        const benchmarks = await api("/benchmarks");
-        $("catalog-status").textContent = benchmarks.length ? "" : "No benchmarks registered yet.";
-        $("catalog").replaceChildren(...benchmarks.map((benchmark) => {
-          const item = document.createElement("li");
-          const name = document.createElement("strong");
-          name.textContent = benchmark.label || benchmark.name;
-          item.append(name);
-          if (benchmark.url) {
-            const link = document.createElement("a");
-            link.href = benchmark.url;
-            link.textContent = benchmark.url;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            item.append(link);
-          } else {
-            const none = document.createElement("span");
-            none.className = "muted";
-            none.textContent = "no repository URL";
-            item.append(none);
-          }
-          return item;
-        }));
+        catalogGroups = groupByName(await api("/benchmarks"));
+        renderCatalog();
       } catch (error) {
         $("catalog-status").textContent = error.message;
       } finally {
         button.disabled = false;
       }
     }
+    function renderCatalog() {
+      const needle = $("catalog-filter").value.trim().toLowerCase();
+      const shown = catalogGroups.filter((g) => !needle || g.name.toLowerCase().includes(needle) ||
+                                                g.urls.some((url) => url.toLowerCase().includes(needle)));
+      $("catalog-status").textContent = !catalogGroups.length ? "No benchmarks registered yet."
+        : shown.length ? "" : "No benchmark matches.";
+      $("catalog").replaceChildren(...shown.map((g) => {
+        const box = document.createElement("details");
+        box.className = "bench";
+        const head = document.createElement("summary");
+        const name = document.createElement("strong");
+        name.textContent = g.name;
+        const ready = g.versions.filter((b) => versionState(b)[1] === "ready").length;
+        const count = document.createElement("span");
+        count.className = "muted";
+        count.textContent = `${ready} of ${g.versions.length} ready`;
+        head.append(name, count);
+        for (const url of g.urls) {
+          const link = document.createElement("a");
+          link.href = url; link.textContent = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+          link.addEventListener("click", (event) => event.stopPropagation());
+          head.append(link);
+        }
+        const table = document.createElement("table");
+        table.className = "versions";
+        const headRow = table.createTHead().insertRow();
+        for (const text of ["Label", "Revision", "Tasks", "State"]) {
+          const th = document.createElement("th"); th.textContent = text; headRow.append(th);
+        }
+        const body = table.createTBody();
+        for (const b of g.versions) {
+          const row = body.insertRow();
+          row.insertCell().textContent = b.label || b.name;
+          row.insertCell().textContent = b.revision ? b.revision.slice(0, 12) : "latest main";
+          row.insertCell().textContent = versionTasks(b);
+          const [kind, words] = versionState(b);
+          const state = document.createElement("span");
+          badge(state, kind);
+          state.textContent = words + (b.status === "rejected" && b.review_reason ? ": " + b.review_reason : "");
+          row.insertCell().append(state);
+        }
+        box.append(head, table);
+        return box;
+      }));
+    }
+    $("catalog-filter").addEventListener("input", renderCatalog);
     $("load-catalog").addEventListener("click", loadCatalogList);
+
     loadCatalogList();
     loadEvaluateForm().then(loadHistory);
 
@@ -1227,7 +1779,8 @@
         const ready = (await api("/benchmarks")).filter((b) => (!b.status || b.status === "approved") &&
                                                                 !b.prepared && !b.removal);
         benchmarkSelect.replaceChildren(...ready.map((b) =>
-          new Option((b.label || b.name) + (b.revision ? " @ " + b.revision.slice(0, 12) : " @ latest main") +
+          new Option((b.label || b.name) +
+                     (b.revision ? " @ " + b.revision.slice(0, 12) : " @ latest main") +
                      (b.tasks && b.tasks.length ? " · " + b.tasks.length + " tasks"
                       : b.task_selection ? " · " + b.task_selection.random + " random tasks" : ""), b.id)));
         if (!ready.length) {
@@ -1243,7 +1796,9 @@
       try {
         const me = await api("/me");
         const seen = me.dispatcher;
+        const firstStatus = dispatcherInfo === null && seen;
         dispatcherInfo = seen;
+        if (firstStatus && isMaintainer) { loadEvaluateForm(); loadProfiles(); }   // env-file agent details arrive here
         if (!$("setup-agent-section").hidden) showSetupStatus();
         if (!seen || seen.seconds_ago > 30) {
           line.textContent = "Dispatcher: not running" + (seen ? " (last seen " + seen.seconds_ago + " s ago)" : "") +
@@ -1274,7 +1829,7 @@
             (job.setup_agent ? " · " + job.setup_agent : "");
           const open = document.createElement("button");
           open.type = "button";
-          open.textContent = "Follow";
+          open.textContent = "Full logs";
           open.addEventListener("click", () => followJob({ ...job, kind: "prepare",
                                                             benchmark_name: job.benchmark_label || job.benchmark_name }));
           item.append(state, name, last, open);
@@ -1315,11 +1870,7 @@
               remove.disabled = true;
               try {
                 await api("/jobs/" + encodeURIComponent(job.id) + "/remove", { method: "POST", body: "{}" });
-                if (follow && follow.id === job.id) {
-                  clearTimeout(follow.timer);
-                  follow = null;
-                  live.hidden = true;
-                }
+                if (follow && follow.id === job.id) stopFollowing();
                 setupStatus.textContent = "Removed the cancelled job for " + (job.benchmark_label || job.benchmark_name || job.benchmark) + ".";
                 loadJobs();
               } catch (error) {
@@ -1347,22 +1898,28 @@
       if (!folded) liveLog.scrollTop = liveLog.scrollHeight;
     }
     $("live-fold").addEventListener("click", () => setLiveFolded(!liveFolded));
-    $("live-close").addEventListener("click", () => {
+    function stopFollowing() {           // the Live log view then shows how to follow a job
       if (follow) clearTimeout(follow.timer);
       follow = null;
-      live.hidden = true;
-    });
+      $("live-title").textContent = "Full logs";
+      badge($("live-state"), "idle");
+      $("live-updated").textContent = "";
+      $("live-tasks").hidden = true;
+      liveLog.replaceChildren();
+      liveLog.textContent = "No job selected. Click Full logs on an evaluation job (Jobs) or a setup job (Environment setup).";
+    }
+    $("live-close").addEventListener("click", stopFollowing);
     setLiveFolded(liveFolded);
 
     function followJob(job) {
       if (follow) clearTimeout(follow.timer);
       follow = { id: job.id, after: 0, timer: null };
-      live.hidden = false;
+      liveParent = job.kind === "prepare" ? "setup" : "jobs";
+      if (currentView !== "live") location.hash = "live"; else route();
       document.getElementById("live-title").textContent = job.kind === "evaluate"
-        ? "Evaluation: " + (job.benchmark_name || job.benchmark) + " · " + (job.profile_name || job.agent) +
+        ? (job.label || (job.benchmark_name || job.benchmark) + " · " + (job.profile_name || job.agent)) +
           (job.model ? " · " + job.model : "")
         : "Setup: " + (job.benchmark_name || job.benchmark) + " (" + job.setup_agent + ")";
-      live.scrollIntoView({ behavior: "smooth", block: "start" });
       document.getElementById("live-commands").textContent = "";
       liveLog.replaceChildren();
       liveTasks.hidden = true;
@@ -1379,6 +1936,7 @@
       liveLog.scrollTop = liveLog.scrollHeight;
     });
 
+    const data_delay = () => (document.hidden ? 15000 : 3000);
     async function poll() {
       const current = follow;
       if (!current) return;
@@ -1439,7 +1997,6 @@
       const full = typeof data !== "undefined" && data.events.length >= 500;
       if (current === follow) current.timer = setTimeout(poll, full ? 0 : data_delay());
     }
-    const data_delay = () => (document.hidden ? 15000 : 3000);
 
     document.getElementById("load-jobs").addEventListener("click", () => { loadBenchmarks(); loadJobs(); });
     const queueSetup = document.getElementById("queue-setup");
@@ -1464,30 +2021,92 @@
       });
     });
 
+    // ---- views: the sidebar picks one; the address keeps it (#view, #evaluation/<id>)
+    const VIEWS = {
+      benchmarks: ["1 Select a benchmark", "Benchmarks"], request: ["1 Select a benchmark", "Request a benchmark"],
+      evaluate: ["2 Start a job", "New job"], jobs: ["2 Start a job", "Jobs"],
+      agents: ["2 Start a job", "Agent configuration"], live: ["2 Start a job", "Full logs"],
+      results: ["3 Review the results", "Overview"], history: ["3 Review the results", "History"],
+      evaluation: ["3 Review the results", "Evaluation"],
+      requests: ["Benchmark setup", "Requests"], setup: ["Benchmark setup", "Environment setup"],
+      manage: ["Benchmark setup", "Manage benchmarks"], settings: ["Benchmark setup", "Settings"],
+    };
+    const ALIASES = { home: "benchmarks", profiles: "agents", evaluations: "jobs", instances: "jobs", "all-results": "history",
+                      "setup-agent": "settings", proxmox: "settings" };
+    const PARENTS = { evaluation: "history" };       // views without their own sidebar link
+    let liveParent = "jobs";                    // the live log belongs to what it follows
+    const MAINTAINER_VIEWS = new Set(["requests", "setup", "manage", "settings"]);
+
+    let currentView = null, meKnown = false;
+    function defaultView() {            // /results and /admin (or results.html, admin.html) open their area
+      if (/\/admin(\.html)?$/.test(location.pathname)) return "setup";
+      if (/\/results(\.html)?$/.test(location.pathname)) return "results";
+      return "benchmarks";
+    }
+    function route() {
+      let [view, argument] = decodeURIComponent(location.hash.slice(1)).split("/");
+      if (view === "benchmarks" && argument === "request") [view, argument] = ["request", undefined];
+      view = ALIASES[view] || view;
+      if (!VIEWS[view]) view = defaultView();
+      if (MAINTAINER_VIEWS.has(view) && !isMaintainer) {
+        if (!meKnown) return;           // decided once we know who is signed in
+        view = "benchmarks";
+      }
+      currentView = view;
+      for (const section of document.querySelectorAll("main > section")) {
+        section.classList.toggle("active", section.dataset.view === view);
+      }
+      for (const link of document.querySelectorAll(".nav a")) {
+        const parent = view === "live" ? liveParent : PARENTS[view];
+        const here = link.dataset.view === view || link.dataset.view === parent;
+        if (here) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+      }
+      const [group, title] = view === "live" && liveParent === "setup" ? ["Benchmark setup", "Full logs"] : VIEWS[view];
+      $("view-group").textContent = group;
+      $("view-title").textContent = title;
+      document.title = title + " · Benchmark Platform";
+      window.scrollTo(0, 0);
+      // refresh what the view shows
+      if (view === "results" || view === "history") loadResultsPage();
+      if (view === "evaluation") loadResultsPage().then(() => showEvaluation(argument));
+      if (view === "jobs") { loadEvaluateForm(); loadHistory(); }
+      if (view === "request") loadRequestPage();
+      if (view === "evaluate") loadEvaluateForm();
+      if (view === "benchmarks") loadCatalogList();
+      if (view === "agents") loadProfiles();
+      if (view === "setup" && isMaintainer) { loadBenchmarks(); loadJobs(); }
+      if (view === "manage" && isMaintainer) loadManage();
+      if (view === "requests" && isMaintainer) loadRequests.click();
+      if (view === "live" && !follow) stopFollowing();
+    }
+    window.addEventListener("hashchange", route);
+    route();
+
     fetch("/me", { headers: { Authorization: "Bearer " + credential }, cache: "no-store",
                    redirect: "error" })
       .then((response) => response.ok ? response.json() : null)
       .then((me) => {
-        if (!me || !me.maintainer) {
-          if (page === "admin") location.replace("dashboard.html");     // maintainers only
-          return;
-        }
-        document.getElementById("nav-admin").hidden = false;
+        meKnown = true;
+        if (me) $("whoami").textContent = me.user + (me.maintainer ? " · maintainer" : "");
+        if (me) meUser = me.user;
+        if (currentView === "request") loadMyRequests();      // needs to know who is signed in
+        if (!me || !me.maintainer) { route(); return; }       // maintainer views stay hidden
+        for (const element of document.querySelectorAll(".maint")) element.hidden = false;
         review.hidden = false;
         setup.hidden = false;
         $("setup-agent-section").hidden = false;
         $("manage").hidden = false;
         isMaintainer = true;
-        loadCatalog().then(loadSetupProfiles).then(loadEvaluateForm);
+        loadCatalog().then(loadSetupProfiles).then(() => { loadEvaluateForm(); loadProfiles(); });
         loadManage();
         agentSelect.replaceChildren(...(me.setup_agents || []).map((name) => new Option(name, name)));
         loadBenchmarks();
         loadJobs();
         loadRequests.click();
-        if (page === "admin") setInterval(() => { if (!document.hidden) loadJobs(); }, 10000);
-        buildJump();
+        setInterval(() => { if (!document.hidden && currentView === "setup") loadJobs(); }, 10000);
+        route();
       })
-      .catch(() => { if (page === "admin") location.replace("dashboard.html"); });
+      .catch(() => { meKnown = true; route(); });
 
     for (const button of document.querySelectorAll("button[data-path]")) {
       button.addEventListener("click", () => {
