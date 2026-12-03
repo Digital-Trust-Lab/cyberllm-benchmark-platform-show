@@ -2,23 +2,54 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmark Platform demo</title>
 <style>
-  :root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; background: #f4f6f9; color: #182235; }
-  body { margin: 0; } main { max-width: 46rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
-  h1 { letter-spacing: -.03em; } a.card { display: block; background: white; border: 1px solid #dbe1eb;
-  border-radius: .7rem; padding: 1rem 1.2rem; margin: .7rem 0; color: inherit; text-decoration: none; }
-  a.card strong { color: #224dc3; } p.note { color: #46536a; font-size: .92rem; }
+  :root { color-scheme: light; --text: #0a0a0a; --text-2: #404040; --muted: #737373; --line: #ebebeb;
+          --line-strong: #d9d9d9; --subtle: #fafafa; --accent: #171717; --radius: 6px; --radius-lg: 8px;
+          font: 13px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+          letter-spacing: -0.003em; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--text); }
+  main { max-width: 640px; margin: 0 auto; padding: clamp(32px, 8vw, 72px) 16px 48px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; margin-bottom: 28px; }
+  .brand-mark { width: 20px; height: 20px; border-radius: var(--radius); background: var(--accent); color: #fff;
+                display: grid; place-items: center; font-size: 11px; font-weight: 700; line-height: 1; }
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 0 0 6px; }
+  .lead { color: var(--muted); font-size: 13.5px; margin: 0 0 24px; }
+  .cards { display: grid; gap: 8px; }
+  a.card { display: grid; grid-template-columns: 32px 1fr 16px; align-items: center; gap: 12px; padding: 12px 14px;
+           border: 1px solid var(--line); border-radius: var(--radius-lg); color: inherit; text-decoration: none;
+           transition: border-color .12s, background .12s; }
+  a.card:hover { border-color: var(--line-strong); background: var(--subtle); }
+  a.card:focus-visible { outline: 2px solid #a3a3a3; outline-offset: 2px; }
+  .icon { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: var(--radius); display: grid;
+          place-items: center; background: #fff; }
+  svg { width: 16px; height: 16px; fill: none; stroke: var(--text-2); stroke-width: 1.75;
+        stroke-linecap: round; stroke-linejoin: round; }
+  .chev { stroke: #a3a3a3; transition: transform .12s, stroke .12s; }
+  a.card:hover .chev { stroke: var(--text); transform: translateX(2px); }
+  a.card strong { display: block; font-size: 13.5px; font-weight: 600; color: var(--text); }
+  a.card strong + span { display: block; color: var(--text-2); font-size: 12.5px; }
+  .note { color: var(--muted); font-size: 12px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
 </style>
 <main>
-  <h1>Benchmark Platform</h1>
-  <p>A service that prepares security benchmarks on virtual machines and evaluates AI agents
+  <div class="brand"><span class="brand-mark">B</span>Benchmark Platform</div>
+  <h1>Interface demo</h1>
+  <p class="lead">A service that prepares security benchmarks on virtual machines and evaluates AI agents
      on them. This is a static, read-only copy of its web interface with anonymized data
      from a real pilot run.</p>
-  <a class="card" href="dashboard.html"><strong>Agent evaluation</strong><br>Browse and request benchmarks,
-     configure agents, start jobs and watch their full logs.</a>
-  <a class="card" href="results.html"><strong>Results</strong><br>Pass rates, per-task outcomes and the
-     files of each evaluation.</a>
-  <a class="card" href="admin.html"><strong>Benchmark setup</strong><br>Review benchmark requests, follow
-     environment setups, manage benchmarks and settings.</a>
+  <nav class="cards" aria-label="Demo areas">
+    <a class="card" href="dashboard.html">
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></span>
+      <span><strong>Agent evaluation</strong><span>Browse and request benchmarks, configure agents, start jobs and watch their full logs.</span></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+    <a class="card" href="results.html">
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
+      <span><strong>Results</strong><span>Pass rates, per-task outcomes and the files of each evaluation.</span></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+    <a class="card" href="admin.html">
+      <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+      <span><strong>Benchmark setup</strong><span>Review benchmark requests, follow environment setups, manage benchmarks and settings.</span></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+  </nav>
   <p class="note">Generated 2026-12-03. Hostnames, addresses, endpoints, repository URLs and user
      names are replaced with placeholders; keys are never included.</p>
 </main></html>
